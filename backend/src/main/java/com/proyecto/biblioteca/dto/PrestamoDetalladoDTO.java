@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -30,5 +31,8 @@ public class PrestamoDetalladoDTO {
     private Usuario usuario;
     private Ejemplar ejemplar;
     private Libro libro;
+    /** Primera multa del préstamo; se mantiene por compatibilidad con clientes anteriores. */
     private Multa multa;
+    /** Todas las multas del préstamo, por ejemplo una por retraso y otra por daño. */
+    private List<Multa> multas;
 }

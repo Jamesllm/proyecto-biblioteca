@@ -42,20 +42,32 @@
       </dl>
     </section>
 
-    @if (prestamo.multa; as multa) {
+    @if (prestamo.multas?.length) {
       <section class="seccion">
-        <h2>Multa asociada</h2>
-        <div class="ficha">
-          <dl>
-            <dt>Estado</dt>
-            <dd><app-estado-badge [estado]="multa.estado" /></dd>
-            <dt>Tipo</dt>
-            <dd>{{ multa.tipoMulta | etiqueta }}</dd>
-            <dt>Monto</dt>
-            <dd>{{ multa.monto | soles }}</dd>
-            <dt>Motivo</dt>
-            <dd>{{ multa.motivo || '—' }}</dd>
-          </dl>
+        <h2>{{ prestamo.multas.length === 1 ? 'Multa asociada' : 'Multas asociadas' }}</h2>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Motivo</th>
+                <th>Emisión</th>
+                <th class="numero">Monto</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (multa of prestamo.multas; track multa.id) {
+                <tr>
+                  <td>{{ multa.tipoMulta | etiqueta }}</td>
+                  <td>{{ multa.motivo || '—' }}</td>
+                  <td>{{ multa.fechaHoraEmision | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="numero">{{ multa.monto | soles }}</td>
+                  <td><app-estado-badge [estado]="multa.estado" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       </section>
     }

@@ -124,7 +124,10 @@ export interface PrestamoDetallado {
   usuario: Usuario | null;
   ejemplar: Ejemplar | null;
   libro: Libro | null;
+  /** Primera multa del préstamo (compatibilidad); usar `multas` para verlas todas. */
   multa: Multa | null;
+  /** Un préstamo puede tener una multa por retraso y otra por daño. */
+  multas: Multa[];
 }
 
 export interface DevolucionRequest {

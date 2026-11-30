@@ -15,8 +15,9 @@ public interface MultaRepository extends JpaRepository<Multa, Long> {
     List<Multa> findByIdUsuarioAndActivoTrue(Long idUsuario);
     List<Multa> findByIdUsuarioAndEstadoIgnoreCase(Long idUsuario, String estado);
     List<Multa> findByIdUsuarioAndEstadoIgnoreCaseAndActivoTrue(Long idUsuario, String estado);
-    Optional<Multa> findByIdPrestamo(Long idPrestamo);
-    Optional<Multa> findByIdPrestamoAndActivoTrue(Long idPrestamo);
+    // Un préstamo puede generar más de una multa (por retraso y por daño).
+    List<Multa> findByIdPrestamo(Long idPrestamo);
+    List<Multa> findByIdPrestamoAndActivoTrueOrderByIdAsc(Long idPrestamo);
     List<Multa> findByEstadoIgnoreCase(String estado);
     List<Multa> findByEstadoIgnoreCaseAndActivoTrue(String estado);
 }

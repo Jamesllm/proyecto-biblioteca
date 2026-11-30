@@ -43,9 +43,9 @@ public class MultaService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Multa> buscarPorPrestamo(Long idPrestamo) {
-        if (idPrestamo == null) return Optional.empty();
-        return multaRepository.findByIdPrestamoAndActivoTrue(idPrestamo);
+    public List<Multa> listarPorPrestamo(Long idPrestamo) {
+        if (idPrestamo == null) return List.of();
+        return multaRepository.findByIdPrestamoAndActivoTrueOrderByIdAsc(idPrestamo);
     }
 
     public Multa generarMultaPorRetraso(Long idPrestamo, Long idUsuario, long horasRetraso, int diasRetraso, double monto) {

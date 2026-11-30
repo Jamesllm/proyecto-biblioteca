@@ -254,7 +254,7 @@ public class PrestamoService {
             usuario = usuarioService.buscarPorId(p.getIdUsuario()).orElse(null);
         }
 
-        Multa multa = multaService.buscarPorPrestamo(p.getId()).orElse(null);
+        List<Multa> multas = multaService.listarPorPrestamo(p.getId());
 
         return PrestamoDetalladoDTO.builder()
                 .idPrestamo(p.getId())
@@ -269,7 +269,8 @@ public class PrestamoService {
                 .usuario(usuario)
                 .ejemplar(ejemplar)
                 .libro(libro)
-                .multa(multa)
+                .multa(multas.isEmpty() ? null : multas.get(0))
+                .multas(multas)
                 .build();
     }
 }
