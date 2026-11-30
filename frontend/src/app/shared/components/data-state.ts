@@ -22,6 +22,6 @@ export class DataState {
   readonly cargando = input.required<boolean>();
   readonly error = input('');
   readonly vacio = input(false);
-  readonly mensajeVacio = input('No hay registros para mostrar.');
+  readonly mensajeVacio = input('No hay registros para mostrar');
   readonly reintentar = output<void>();
 }

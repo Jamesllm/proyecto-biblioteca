@@ -6,10 +6,11 @@ import { EstadoCarga } from '../../core/utils/estado-carga';
 import { DataState } from '../../shared/components/data-state';
 import { PageHeader } from '../../shared/components/page-header';
 import { SolesPipe } from '../../shared/pipes/soles.pipe';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 @Component({
   selector: 'app-pago-list',
-  imports: [DatePipe, PageHeader, DataState, SolesPipe],
+  imports: [DatePipe, PageHeader, DataState, SolesPipe, EtiquetaPipe],
   template: `
     <app-page-header titulo="Pagos de multas" />
     <app-data-state
@@ -36,7 +37,7 @@ import { SolesPipe } from '../../shared/pipes/soles.pipe';
                 <td class="dato">{{ pago.comprobante }}</td>
                 <td>{{ pago.idMulta }}</td>
                 <td>{{ pago.fechaHoraPago | date: 'dd/MM/yyyy HH:mm' }}</td>
-                <td>{{ pago.metodoPago }}</td>
+                <td>{{ pago.metodoPago | etiqueta }}</td>
                 <td class="numero">{{ pago.montoPagado | soles }}</td>
               </tr>
             }

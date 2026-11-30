@@ -1,0 +1,124 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.obra {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  gap: $espacio-xg;
+  align-items: start;
+
+  @include movil {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $espacio-l;
+  }
+
+  &__resumen {
+    padding-top: $espacio-s;
+
+    h2 {
+      margin: $espacio-l 0 $espacio-s;
+      font-size: $texto-l;
+    }
+  }
+
+  &__disponibles {
+    display: flex;
+    align-items: baseline;
+    gap: $espacio-s;
+    margin: 0;
+    color: $color-tinta-suave;
+  }
+
+  &__cifra {
+    color: $color-tinta;
+    font-family: $fuente-titulos;
+    font-size: $texto-xl;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  &__sinopsis {
+    max-width: 60ch;
+    margin: 0;
+    color: $color-tinta-suave;
+  }
+}
+
+// Momento: ficha de cartulina del fichero de catálogo. Texto mecanografiado en tinta azul,
+// línea ocre bajo la cabecera, renglones tenues y la perforación para la varilla del cajón.
+.ficha-catalogo {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  max-width: 100%;
+  padding: $espacio-l 28px $espacio-xl;
+  overflow: hidden;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: $radio-chico;
+  background-color: #fffdf8;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    rgba($color-primario, 0.12) 27px,
+    rgba($color-primario, 0.12) 28px
+  );
+  // 24 de padding + 26 de cabecera + 12 de margen: los renglones caen bajo cada línea de texto.
+  background-position: 0 62px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 8px 24px rgba(0, 0, 0, 0.06);
+  color: #1f2a44;
+  font-family: $fuente-datos;
+  font-size: $texto-m;
+  line-height: 28px;
+
+  p {
+    margin: 0;
+  }
+
+  &__cabecera {
+    display: flex;
+    justify-content: space-between;
+    gap: $espacio-m;
+    margin-bottom: $espacio-sm;
+    padding-bottom: $espacio-s;
+    border-bottom: 2px solid $color-acento;
+    color: $color-tinta-tenue;
+    font-size: $texto-xs;
+    line-height: 16px;
+  }
+
+  &__autor {
+    font-weight: 500;
+  }
+
+  &__titulo {
+    padding-left: $espacio-l;
+    font-family: $fuente-base;
+    font-size: $texto-base;
+    font-weight: 500;
+  }
+
+  &__copias {
+    padding-left: $espacio-l;
+    color: $color-tinta-tenue;
+  }
+
+  &__perforacion {
+    position: absolute;
+    bottom: $espacio-sm;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: $color-fondo;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+    transform: translateX(-50%);
+  }
+
+  @include movil {
+    aspect-ratio: auto;
+    min-height: 220px;
+  }
+}

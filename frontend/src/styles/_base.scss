@@ -12,8 +12,8 @@ body {
   background: $color-fondo;
   color: $color-tinta;
   font-family: $fuente-base;
-  font-size: $texto-m;
-  line-height: 1.55;
+  font-size: $texto-base;
+  line-height: 24px;
 }
 
 h1,
@@ -21,9 +21,8 @@ h2,
 h3 {
   margin: 0;
   font-family: $fuente-titulos;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.2;
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -37,9 +36,9 @@ a {
 
 .contenedor {
   width: 100%;
-  max-width: 1160px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: $espacio-xl;
+  padding: $espacio-xg;
 
   @include movil {
     padding: $espacio-l $espacio-m $espacio-xl;
@@ -66,5 +65,6 @@ a {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }

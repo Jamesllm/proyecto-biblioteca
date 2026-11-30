@@ -4,7 +4,7 @@
   @if (multa(); as actual) {
     <p>
       <strong>{{ actual.monto | soles }}</strong>
-      <span class="texto-suave"> · {{ actual.tipoMulta }} · {{ actual.motivo }}</span>
+      <span class="texto-suave"> · {{ actual.tipoMulta | etiqueta }} · {{ actual.motivo }}</span>
     </p>
     @if (actual.estado !== 'PENDIENTE') {
       <p class="alerta alerta--aviso">Esta multa no está pendiente de pago ({{ actual.estado }}).</p>
@@ -25,7 +25,7 @@
       <span>Método de pago</span>
       <select formControlName="metodoPago">
         @for (metodo of metodos; track metodo) {
-          <option [value]="metodo">{{ metodo.replace('_', '/') }}</option>
+          <option [value]="metodo">{{ metodo | etiqueta }}</option>
         }
       </select>
     </label>
@@ -35,7 +35,7 @@
     <span>N.° de comprobante (opcional)</span>
     <input type="text" formControlName="comprobante" />
     <app-field-error [control]="form.controls.comprobante" />
-    <small class="ayuda-campo">Si lo dejas vacío, el sistema generará uno automáticamente.</small>
+    <small class="ayuda-campo">Si lo dejas vacío, el sistema genera uno automáticamente</small>
   </label>
 
   <div class="acciones">

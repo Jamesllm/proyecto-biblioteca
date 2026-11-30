@@ -17,6 +17,10 @@ export class ReservaService {
     return this.http.get<Reserva[]>(`${this.url}/usuario/${idUsuario}`);
   }
 
+  deLibro(isbn: string): Observable<Reserva[]> {
+    return this.http.get<Reserva[]>(`${this.url}/libro/${isbn}`);
+  }
+
   obtener(id: string): Observable<Reserva> {
     return this.http.get<Reserva>(`${this.url}/${id}`);
   }

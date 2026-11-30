@@ -1,7 +1,9 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.models.Autor;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.repositories.AutorRepository;
+import com.proyecto.biblioteca.repositories.LibroRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +15,11 @@ import java.util.Optional;
 public class AutorService {
 
     private final AutorRepository autorRepository;
+    private final LibroRepository libroRepository;
 
-    public AutorService(AutorRepository autorRepository) {
+    public AutorService(AutorRepository autorRepository, LibroRepository libroRepository) {
         this.autorRepository = autorRepository;
+        this.libroRepository = libroRepository;
     }
 
     @Transactional(readOnly = true)
@@ -48,6 +52,10 @@ public class AutorService {
     public boolean eliminar(Long id) {
         if (id == null) return false;
         return autorRepository.findByIdAndActivoTrue(id).map(autor -> {
+            int libros = libroRepository.findByIdAutorAndActivoTrue(id).size();
+            if (libros > 0) {
+                throw new ReglaNegocioException("No se puede eliminar el autor porque tiene " + libros + " libro(s) activo(s) en el catálogo.");
+            }
             autor.setActivo(false);
             autorRepository.save(autor);
             return true;

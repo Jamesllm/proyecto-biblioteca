@@ -2,6 +2,8 @@ package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.dto.DevolucionRequestDTO;
 import com.proyecto.biblioteca.dto.PrestamoDetalladoDTO;
+import com.proyecto.biblioteca.exceptions.DatoInvalidoException;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.models.Ejemplar;
 import com.proyecto.biblioteca.models.Libro;
 import com.proyecto.biblioteca.models.Multa;
@@ -84,7 +86,12 @@ public class PrestamoService {
             throw new IllegalStateException("El ejemplar (Copia #" + ejemplar.getNumeroCopia() + " de '" + ejemplar.getIsbn() + "') se encuentra '" + ejemplar.getEstado() + "' y no está disponible.");
         }
 
-        // 3. Configurar fechas exactas con LocalDateTime
+        // 3. Un lector no puede tener dos préstamos sin devolver del mismo libro
+        if (tienePrestamoVigenteDelLibro(usuario.getId(), ejemplar.getIsbn())) {
+            throw new ReglaNegocioException("El lector ya tiene un préstamo sin devolver de este libro.");
+        }
+
+        // 4. Configurar fechas exactas con LocalDateTime
         LocalDateTime ahora = LocalDateTime.now();
         if (prestamo.getFechaHoraPrestamo() == null) {
             prestamo.setFechaHoraPrestamo(ahora);
@@ -95,10 +102,19 @@ public class PrestamoService {
         prestamo.setEstado("ACTIVO");
         prestamo.setFechaHoraDevolucionReal(null);
 
-        // 4. Cambiar estado de ejemplar a PRESTADO
+        // 5. Cambiar estado de ejemplar a PRESTADO
         ejemplarService.cambiarEstado(ejemplar.getId(), "PRESTADO");
 
         return prestamoRepository.save(prestamo);
+    }
+
+    /** Indica si el usuario tiene un préstamo ACTIVO o VENCIDO de un ejemplar del libro indicado. */
+    @Transactional(readOnly = true)
+    public boolean tienePrestamoVigenteDelLibro(Long idUsuario, String isbn) {
+        if (idUsuario == null || isbn == null) return false;
+        return listarActivosPorUsuario(idUsuario).stream()
+                .map(p -> p.getEjemplar() != null ? p.getEjemplar().getIsbn() : null)
+                .anyMatch(isbnPrestado -> isbn.trim().equalsIgnoreCase(isbnPrestado));
     }
 
     public Prestamo registrarDevolucion(Long idPrestamo, DevolucionRequestDTO dto) {
@@ -112,6 +128,10 @@ public class PrestamoService {
         LocalDateTime fechaEntregaReal = (dto != null && dto.getFechaHoraDevolucionReal() != null)
                 ? dto.getFechaHoraDevolucionReal()
                 : LocalDateTime.now();
+
+        if (fechaEntregaReal.isBefore(prestamo.getFechaHoraPrestamo())) {
+            throw new DatoInvalidoException("fechaHoraDevolucionReal", "La fecha de devolución no puede ser anterior a la del préstamo.");
+        }
 
         prestamo.setFechaHoraDevolucionReal(fechaEntregaReal);
         prestamo.setEstado("DEVUELTO");

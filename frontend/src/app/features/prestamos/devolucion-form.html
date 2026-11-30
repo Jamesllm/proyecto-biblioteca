@@ -2,7 +2,18 @@
   <h1>Registrar devolución</h1>
 
   @if (prestamo(); as actual) {
-    <p class="texto-suave">{{ actual.libro?.titulo }} · {{ actual.usuario?.nombre }}</p>
+    <section class="ficha resumen">
+      <dl>
+        <dt>Lector</dt>
+        <dd>{{ actual.usuario?.nombre }} <span class="texto-suave dato">· DNI {{ actual.usuario?.dni || '—' }}</span></dd>
+        <dt>Libro</dt>
+        <dd>{{ actual.libro?.titulo }} · Copia N.° {{ actual.ejemplar?.numeroCopia }}</dd>
+        <dt>Prestado el</dt>
+        <dd>{{ actual.fechaHoraPrestamo | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt>Fecha límite</dt>
+        <dd>{{ actual.fechaHoraDevolucionEsperada | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </dl>
+    </section>
   }
 
   @if (error()) {
@@ -19,7 +30,7 @@
       <span>Estado de conservación</span>
       <select formControlName="estadoConservacion">
         @for (opcion of conservaciones; track opcion) {
-          <option [value]="opcion">{{ opcion }}</option>
+          <option [value]="opcion">{{ opcion | etiqueta }}</option>
         }
       </select>
     </label>
@@ -29,7 +40,7 @@
     <span>Monto por daño (opcional)</span>
     <input type="number" formControlName="montoDanoExtra" min="0" step="0.01" />
     <app-field-error [control]="form.controls.montoDanoExtra" etiqueta="El monto" />
-    <small class="ayuda-campo">Si es mayor a 0, se emite una multa por daño y se sanciona al lector.</small>
+    <small class="ayuda-campo">Si es mayor a 0, se emite una multa por daño y se sanciona al lector</small>
   </label>
 
   <label class="campo">
@@ -37,12 +48,17 @@
     <textarea formControlName="observaciones"></textarea>
   </label>
 
-  <p class="alerta alerta--aviso">
-    Si la fecha supera el plazo, el sistema emite una multa de S/ 2.50 por día de retraso y sanciona al lector.
-  </p>
+  @if (moraEstimada(); as mora) {
+    <p class="alerta alerta--aviso">
+      Devolución con {{ mora.dias }} día(s) de retraso: se emitirá una multa estimada de {{ mora.monto | soles }}
+      y el lector quedará sancionado hasta pagarla
+    </p>
+  } @else {
+    <p class="ayuda-campo">Devolución dentro del plazo, sin multa por retraso</p>
+  }
 
   <div class="acciones">
-    <button type="submit" class="btn btn--primario" [disabled]="enviando()">
+    <button type="submit" class="btn btn--primario" [disabled]="enviando() || prestamo()?.estadoPrestamo === 'DEVUELTO'">
       {{ enviando() ? 'Registrando...' : 'Registrar devolución' }}
     </button>
     <a class="btn" routerLink="/prestamos">Cancelar</a>

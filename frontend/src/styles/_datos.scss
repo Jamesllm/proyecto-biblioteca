@@ -9,11 +9,12 @@
 .tabla {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: $texto-m;
+  line-height: 20px;
 
   th,
   td {
-    padding: 0.65rem 0.85rem;
+    padding: $espacio-s $espacio-sm;
     border-bottom: 1px solid $color-borde;
     text-align: left;
     vertical-align: middle;
@@ -21,12 +22,21 @@
 
   th {
     @include rotulo;
-    color: $color-tinta-suave;
+    height: 36px;
+    color: $color-tinta-tenue;
     white-space: nowrap;
   }
 
-  tbody tr:hover {
-    background: rgba($color-primario, 0.04);
+  td {
+    height: 44px;
+  }
+
+  tbody tr {
+    transition: background-color $duracion-rapida $curva;
+
+    &:hover {
+      background: rgba(17, 24, 39, 0.025);
+    }
   }
 
   tr:last-child td {
@@ -36,6 +46,10 @@
   .numero {
     font-variant-numeric: tabular-nums;
     text-align: right;
+    white-space: nowrap;
+  }
+
+  .dato {
     white-space: nowrap;
   }
 }
@@ -54,7 +68,7 @@
   padding: $espacio-m;
 
   h2 {
-    font-size: 1.15rem;
+    font-size: $texto-l;
   }
 
   p {
@@ -70,10 +84,10 @@
   // Las acciones quedan por encima para seguir siendo clicables.
   &--clicable {
     position: relative;
-    transition: border-color 0.12s ease;
+    transition: border-color $duracion-rapida $curva;
 
     &:hover {
-      border-color: $color-primario;
+      border-color: rgba($color-primario, 0.5);
     }
 
     .acciones {
@@ -90,7 +104,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      border-radius: $radio;
+      border-radius: $radio-tarjeta;
     }
 
     &:focus-visible {
@@ -102,12 +116,13 @@
     }
   }
 
-  // Ficha de catálogo: el ISBN encabeza la tarjeta sobre una línea impresa.
+  // Firma: como en una ficha de catálogo, el ISBN encabeza la tarjeta sobre una línea ocre.
   &__ficha {
     @include dato;
     padding-bottom: $espacio-s;
     border-bottom: 2px solid $color-acento;
-    color: $color-tinta-suave;
+    color: $color-tinta-tenue;
+    font-size: $texto-xs;
   }
 }
 
@@ -128,9 +143,8 @@
   }
 
   dt {
-    color: $color-tinta-suave;
-    font-size: $texto-s;
-    font-weight: 600;
+    color: $color-tinta-tenue;
+    font-size: $texto-m;
   }
 
   dd {
@@ -139,34 +153,33 @@
   }
 }
 
-// Los estados se muestran como sellos de biblioteca.
-.badge {
-  display: inline-block;
-  padding: 0.08rem 0.45rem;
-  border: 1.5px solid currentColor;
-  border-radius: 3px;
-  background: $color-neutro-fondo;
+// Estado de un registro: un punto de color y el nombre en lenguaje normal.
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: $espacio-s;
   color: $color-tinta-suave;
-  font-family: $fuente-datos;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: $texto-m;
   white-space: nowrap;
 
-  &--exito {
-    background: $color-exito-fondo;
-    color: $color-exito;
+  &__punto {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: $color-tinta-tenue;
   }
 
-  &--peligro {
-    background: $color-peligro-fondo;
-    color: $color-peligro;
+  &--exito &__punto {
+    background: $color-exito-punto;
   }
 
-  &--aviso {
-    background: $color-aviso-fondo;
-    color: $color-aviso;
+  &--peligro &__punto {
+    background: $color-peligro-punto;
+  }
+
+  &--aviso &__punto {
+    background: $color-aviso-punto;
   }
 }
 

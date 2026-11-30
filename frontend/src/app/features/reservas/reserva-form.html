@@ -8,6 +8,10 @@
     </p>
   }
 
+  @if (bloqueo()) {
+    <p class="alerta alerta--aviso" role="alert">{{ bloqueo() }}</p>
+  }
+
   @if (error()) {
     <p class="alerta" role="alert">{{ error() }}</p>
   }
@@ -16,11 +20,11 @@
     <span>Fecha y hora de la reserva</span>
     <input type="datetime-local" formControlName="fechaHoraReserva" [min]="fechaMinima" />
     <app-field-error [control]="form.controls.fechaHoraReserva" etiqueta="La fecha y hora" />
-    <small class="ayuda-campo">La reserva vence 3 días después de la fecha que elijas.</small>
+    <small class="ayuda-campo">La reserva vence 3 días después de la fecha que elijas</small>
   </label>
 
   <div class="acciones">
-    <button type="submit" class="btn btn--primario" [disabled]="enviando()">
+    <button type="submit" class="btn btn--primario" [disabled]="enviando() || !!bloqueo()">
       {{ enviando() ? 'Reservando...' : 'Confirmar reserva' }}
     </button>
     <a class="btn" [routerLink]="['/libros', isbn()]">Cancelar</a>

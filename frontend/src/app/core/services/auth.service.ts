@@ -69,6 +69,12 @@ export class AuthService {
     return sesion.token;
   }
 
+  /** Milisegundos que faltan para que venza el token de la sesión actual (0 si ya venció). */
+  msHastaExpirar(): number {
+    const sesion = this.sesionActual();
+    return sesion ? Math.max(0, this.expiracion(sesion.token) - Date.now()) : 0;
+  }
+
   private guardarSesion(respuesta: AuthResponse): void {
     const { tipo: _tipo, ...sesion } = respuesta;
     localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
@@ -89,12 +95,17 @@ export class AuthService {
   }
 
   private tokenExpirado(token: string): boolean {
+    return this.expiracion(token) <= Date.now();
+  }
+
+  /** Lee el claim exp del JWT y lo devuelve en milisegundos (0 si el token no es válido). */
+  private expiracion(token: string): number {
     try {
       const carga = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       const { exp } = JSON.parse(atob(carga)) as { exp: number };
-      return exp * 1000 <= Date.now();
+      return exp * 1000;
     } catch {
-      return true;
+      return 0;
     }
   }
 }

@@ -1,5 +1,7 @@
 package com.proyecto.biblioteca.services;
 
+import com.proyecto.biblioteca.exceptions.DatoInvalidoException;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.models.Reserva;
 import com.proyecto.biblioteca.repositories.LibroRepository;
 import com.proyecto.biblioteca.repositories.ReservaRepository;
@@ -18,13 +20,16 @@ public class ReservaService {
     private final ReservaRepository reservaRepository;
     private final LibroRepository libroRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PrestamoService prestamoService;
 
     public ReservaService(ReservaRepository reservaRepository,
                           LibroRepository libroRepository,
-                          UsuarioRepository usuarioRepository) {
+                          UsuarioRepository usuarioRepository,
+                          PrestamoService prestamoService) {
         this.reservaRepository = reservaRepository;
         this.libroRepository = libroRepository;
         this.usuarioRepository = usuarioRepository;
+        this.prestamoService = prestamoService;
     }
 
     @Transactional(readOnly = true)
@@ -63,8 +68,29 @@ public class ReservaService {
             throw new IllegalArgumentException("El libro con ISBN " + reserva.getIsbn() + " no existe o está inactivo.");
         }
 
+        String isbn = reserva.getIsbn().trim();
+        reserva.setIsbn(isbn);
+        LocalDateTime ahora = LocalDateTime.now();
+        if (reserva.getFechaHoraReserva() != null && reserva.getFechaHoraReserva().isBefore(ahora)) {
+            throw new DatoInvalidoException("fechaHoraReserva", "La fecha y hora de la reserva deben ser futuras.");
+        }
+
+        // Reglas de duplicados: solo cuentan las reservas pendientes que aún no vencen
+        List<Reserva> vigentes = reservaRepository.findByIsbnAndActivoTrue(isbn).stream()
+                .filter(r -> estaVigente(r, ahora))
+                .toList();
+        if (vigentes.stream().anyMatch(r -> r.getIdUsuario().equals(reserva.getIdUsuario()))) {
+            throw new ReglaNegocioException("El lector ya tiene una reserva pendiente de este libro.");
+        }
+        if (!vigentes.isEmpty()) {
+            throw new ReglaNegocioException("Este libro ya tiene una reserva pendiente de otro lector.");
+        }
+        if (prestamoService.tienePrestamoVigenteDelLibro(reserva.getIdUsuario(), isbn)) {
+            throw new ReglaNegocioException("El lector ya tiene este libro prestado.");
+        }
+
         if (reserva.getFechaHoraReserva() == null) {
-            reserva.setFechaHoraReserva(LocalDateTime.now());
+            reserva.setFechaHoraReserva(ahora);
         }
         if (reserva.getFechaHoraExpiracion() == null) {
             reserva.setFechaHoraExpiracion(reserva.getFechaHoraReserva().plusDays(3));
@@ -73,6 +99,12 @@ public class ReservaService {
         reserva.setActivo(true);
 
         return reservaRepository.save(reserva);
+    }
+
+    /** Una reserva bloquea el libro mientras esté PENDIENTE y no haya pasado su fecha de expiración. */
+    private boolean estaVigente(Reserva reserva, LocalDateTime ahora) {
+        return "PENDIENTE".equalsIgnoreCase(reserva.getEstado())
+                && (reserva.getFechaHoraExpiracion() == null || reserva.getFechaHoraExpiracion().isAfter(ahora));
     }
 
     public boolean cancelarReserva(Long id) {

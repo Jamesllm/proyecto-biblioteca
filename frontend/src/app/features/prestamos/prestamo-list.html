@@ -1,15 +1,24 @@
-<app-page-header titulo="Préstamos">
+<app-page-header
+  titulo="Préstamos"
+  subtitulo="Para registrar una devolución, busca el préstamo y pulsa Devolver"
+>
   <a class="btn btn--primario" routerLink="/prestamos/nuevo">Registrar préstamo</a>
 </app-page-header>
 
 <div class="filtros">
+  <app-search-box
+    etiqueta="Buscar"
+    placeholder="Lector, DNI, título o N.° de préstamo"
+    (buscar)="termino.set($event)"
+  />
   <label class="campo">
     <span>Estado</span>
     <select (change)="estado.set($any($event.target).value)">
-      <option value="">Todos</option>
+      <option value="POR_DEVOLVER" selected>Por devolver (activos y vencidos)</option>
       <option value="ACTIVO">Activo</option>
       <option value="VENCIDO">Vencido</option>
       <option value="DEVUELTO">Devuelto</option>
+      <option value="">Todos</option>
     </select>
   </label>
 </div>
@@ -18,7 +27,7 @@
   [cargando]="prestamos.cargando()"
   [error]="prestamos.error()"
   [vacio]="filtrados().length === 0"
-  mensajeVacio="No hay préstamos para mostrar."
+  mensajeVacio="Ningún préstamo coincide con la búsqueda"
   (reintentar)="prestamos.cargar()"
 >
   <div class="tabla-contenedor">
@@ -38,19 +47,23 @@
         @for (prestamo of filtrados(); track prestamo.id) {
           <tr>
             <td>{{ prestamo.id }}</td>
-            <td>{{ prestamo.usuario?.nombre }}</td>
+            <td>
+              {{ prestamo.usuario?.nombre }}
+              <br />
+              <small class="texto-suave dato">DNI {{ prestamo.usuario?.dni || '—' }}</small>
+            </td>
             <td>{{ prestamo.ejemplar?.libro?.titulo }}</td>
             <td>{{ prestamo.ejemplar?.numeroCopia }}</td>
             <td>{{ prestamo.fechaHoraDevolucionEsperada | date: 'dd/MM/yyyy HH:mm' }}</td>
             <td><app-estado-badge [estado]="prestamo.estado" /></td>
             <td>
               <div class="acciones">
-                <a class="btn btn--chico" [routerLink]="['/prestamos', prestamo.id]">Detalle</a>
                 @if (prestamo.estado !== 'DEVUELTO') {
                   <a class="btn btn--chico btn--primario" [routerLink]="['/prestamos', prestamo.id, 'devolver']">
                     Devolver
                   </a>
                 }
+                <a class="btn btn--chico" [routerLink]="['/prestamos', prestamo.id]">Detalle</a>
               </div>
             </td>
           </tr>

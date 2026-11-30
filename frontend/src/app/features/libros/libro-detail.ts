@@ -13,6 +13,7 @@ import { EstadoCarga } from '../../core/utils/estado-carga';
 import { DataState } from '../../shared/components/data-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { PageHeader } from '../../shared/components/page-header';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 interface DetalleLibro {
   libro: Libro | null;
@@ -21,8 +22,9 @@ interface DetalleLibro {
 
 @Component({
   selector: 'app-libro-detail',
-  imports: [RouterLink, PageHeader, DataState, EstadoBadge],
+  imports: [RouterLink, PageHeader, DataState, EstadoBadge, EtiquetaPipe],
   templateUrl: './libro-detail.html',
+  styleUrl: './libro-detail.scss',
 })
 export class LibroDetail implements OnInit {
   protected readonly auth = inject(AuthService);
@@ -42,9 +44,10 @@ export class LibroDetail implements OnInit {
     }),
   );
 
-  protected readonly hayDisponibles = computed(() =>
-    this.detalle.datos().ejemplares.some((ejemplar) => ejemplar.estado === 'DISPONIBLE'),
+  protected readonly cantidadDisponibles = computed(
+    () => this.detalle.datos().ejemplares.filter((ejemplar) => ejemplar.estado === 'DISPONIBLE').length,
   );
+  protected readonly hayDisponibles = computed(() => this.cantidadDisponibles() > 0);
 
   ngOnInit(): void {
     this.detalle.cargar();
@@ -84,7 +87,7 @@ export class LibroDetail implements OnInit {
     }
     this.ejemplares.eliminar(ejemplar.id).subscribe({
       next: () => {
-        this.notificaciones.exito('Ejemplar eliminado correctamente.');
+        this.notificaciones.exito('Ejemplar eliminado');
         this.detalle.cargar();
       },
       error: (error: unknown) => this.notificaciones.error(mensajeError(error)),

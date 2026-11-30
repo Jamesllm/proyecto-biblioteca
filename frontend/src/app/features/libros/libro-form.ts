@@ -92,7 +92,7 @@ export class LibroForm implements OnInit {
     this.error.set('');
     operacion.subscribe({
       next: (libro) => {
-        this.notificaciones.exito('Libro guardado correctamente.');
+        this.notificaciones.exito('Libro guardado');
         void this.router.navigate(['/libros', libro.isbn]);
       },
       error: (error: unknown) => {

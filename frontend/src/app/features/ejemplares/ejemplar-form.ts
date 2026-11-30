@@ -6,10 +6,11 @@ import { EjemplarService } from '../../core/services/ejemplar.service';
 import { NotificacionService } from '../../core/services/notificacion.service';
 import { aplicarErroresServidor, mensajeError } from '../../core/utils/api-error';
 import { FieldError } from '../../shared/components/field-error';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 @Component({
   selector: 'app-ejemplar-form',
-  imports: [ReactiveFormsModule, RouterLink, FieldError],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, EtiquetaPipe],
   templateUrl: './ejemplar-form.html',
 })
 export class EjemplarForm implements OnInit {
@@ -68,7 +69,7 @@ export class EjemplarForm implements OnInit {
     this.error.set('');
     operacion.subscribe({
       next: () => {
-        this.notificaciones.exito('Ejemplar guardado correctamente.');
+        this.notificaciones.exito('Ejemplar guardado');
         void this.router.navigate(['/libros', this.isbnLibro()]);
       },
       error: (error: unknown) => {

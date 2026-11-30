@@ -1,4 +1,4 @@
-<app-page-header titulo="Catálogo" subtitulo="Consulta las obras disponibles en la biblioteca.">
+<app-page-header titulo="Catálogo" subtitulo="Busca una obra y revisa cuántas copias quedan en el estante">
   @if (auth.esPersonal()) {
     <a class="btn btn--primario" routerLink="/libros/nuevo">Nuevo libro</a>
   }
@@ -25,7 +25,7 @@
   [cargando]="libros.cargando()"
   [error]="libros.error()"
   [vacio]="filtrados().length === 0"
-  mensajeVacio="No se encontraron libros."
+  mensajeVacio="Ninguna obra coincide con la búsqueda"
   (reintentar)="libros.cargar()"
 >
   <div class="grid-tarjetas">

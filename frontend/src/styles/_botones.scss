@@ -1,56 +1,77 @@
-@use 'sass:color';
 @use 'variables' as *;
 
-@mixin variante($fondo, $texto: #fff) {
-  background: $fondo;
-  border-color: $fondo;
-  color: $texto;
-
-  &:hover:not(:disabled) {
-    background: color.adjust($fondo, $lightness: -6%);
-    border-color: color.adjust($fondo, $lightness: -6%);
-  }
-}
-
+// Botón base: 36 px de alto, superficie con línea fina y texto principal.
 .btn {
-  display: inline-block;
-  padding: 0.5rem 0.95rem;
-  border: 1px solid $color-borde;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: $espacio-s $espacio-m;
+  border: 1px solid $color-borde-control;
   border-radius: $radio;
   background: $color-superficie;
   color: $color-tinta;
   font: inherit;
-  font-size: $texto-s;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: $texto-m;
+  font-weight: 500;
+  line-height: 18px;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 0.12s ease,
-    border-color 0.12s ease;
+    background-color $duracion-rapida $curva,
+    border-color $duracion-rapida $curva,
+    color $duracion-rapida $curva,
+    transform $duracion-rapida $curva;
 
   &:hover:not(:disabled) {
-    border-color: $color-tinta-suave;
-    background: $color-neutro-fondo;
+    background: $color-elevado;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
+  // Acción principal: el único acento de la interfaz.
   &--primario {
-    @include variante($color-primario);
+    border-color: $color-primario;
+    background: $color-primario;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      border-color: $color-primario-oscuro;
+      background: $color-primario-oscuro;
+    }
   }
 
+  // Acción destructiva en listas: discreta hasta confirmarla.
   &--peligro {
-    @include variante($color-peligro);
+    color: $color-peligro;
+
+    &:hover:not(:disabled) {
+      background: $color-peligro-fondo;
+    }
+  }
+
+  // Confirmación de una acción destructiva (solo en el diálogo).
+  &--destructivo {
+    border-color: $color-peligro;
+    background: $color-peligro;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      border-color: #96202a;
+      background: #96202a;
+    }
   }
 
   &--chico {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.8rem;
+    padding: 4px $espacio-sm;
+    font-size: $texto-s;
   }
 }
 

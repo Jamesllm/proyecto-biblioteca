@@ -56,7 +56,7 @@ export class LibroList implements OnInit {
     }
     this.api.eliminar(libro.isbn).subscribe({
       next: () => {
-        this.notificaciones.exito('Libro eliminado correctamente.');
+        this.notificaciones.exito('Libro eliminado');
         this.libros.cargar();
       },
       error: (error: unknown) => this.notificaciones.error(mensajeError(error)),

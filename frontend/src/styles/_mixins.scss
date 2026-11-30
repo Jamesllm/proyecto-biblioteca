@@ -9,7 +9,7 @@
 @mixin tarjeta {
   background: $color-superficie;
   border: 1px solid $color-borde;
-  border-radius: $radio;
+  border-radius: $radio-tarjeta;
 }
 
 @mixin foco {
@@ -17,17 +17,17 @@
   outline-offset: 2px;
 }
 
-// Etiquetas pequeñas: encabezados de tabla, rótulos y grupos del menú.
+// Rótulos pequeños: encabezados de tabla, grupos del menú y términos de fichas.
+// En minúscula inicial y sin espaciado extra.
 @mixin rotulo {
   font-size: $texto-xs;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
+  line-height: 16px;
 }
 
 // Datos de biblioteca: ISBN, números de copia y comprobantes.
 @mixin dato {
   font-family: $fuente-datos;
-  font-size: 0.82em;
+  font-size: $texto-s;
   font-variant-numeric: tabular-nums;
 }

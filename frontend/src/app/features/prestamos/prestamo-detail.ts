@@ -10,10 +10,11 @@ import { DataState } from '../../shared/components/data-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { PageHeader } from '../../shared/components/page-header';
 import { SolesPipe } from '../../shared/pipes/soles.pipe';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 @Component({
   selector: 'app-prestamo-detail',
-  imports: [DatePipe, RouterLink, PageHeader, DataState, EstadoBadge, SolesPipe],
+  imports: [DatePipe, RouterLink, PageHeader, DataState, EstadoBadge, SolesPipe, EtiquetaPipe],
   templateUrl: './prestamo-detail.html',
 })
 export class PrestamoDetail implements OnInit {

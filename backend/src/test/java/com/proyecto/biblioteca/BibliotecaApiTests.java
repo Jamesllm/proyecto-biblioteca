@@ -9,6 +9,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.time.LocalDateTime;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -144,14 +146,16 @@ class BibliotecaApiTests {
 
     @Test
     void testDevolucionConCalculoDeMora() throws Exception {
-        // Probar endpoint de devolución con fechaHoraDevolucionReal
+        // Devolución 30 días después de hoy: siempre posterior al préstamo semilla y fuera de plazo (genera mora).
+        // Una fecha fija dejaría de ser válida porque los préstamos semilla usan fechas relativas a su carga.
+        String fechaDevolucion = LocalDateTime.now().plusDays(30).withNano(0).toString();
         String jsonDevolucion = """
                 {
-                    "fechaHoraDevolucionReal": "2026-10-25T10:00:00",
+                    "fechaHoraDevolucionReal": "%s",
                     "estadoConservacion": "BUENO",
                     "observaciones": "Entrega completada"
                 }
-                """;
+                """.formatted(fechaDevolucion);
 
         mockMvc.perform(put("/api/prestamos/1/devolver")
                         .contentType(MediaType.APPLICATION_JSON)

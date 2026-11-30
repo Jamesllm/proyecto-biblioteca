@@ -15,6 +15,7 @@ public interface PrestamoRepository extends JpaRepository<Prestamo, Long> {
     List<Prestamo> findByIdUsuarioAndActivoTrue(Long idUsuario);
     List<Prestamo> findByIdUsuarioAndEstadoIn(Long idUsuario, List<String> estados);
     List<Prestamo> findByIdUsuarioAndEstadoInAndActivoTrue(Long idUsuario, List<String> estados);
+    boolean existsByIdEjemplarAndEstadoInAndActivoTrue(Long idEjemplar, List<String> estados);
     List<Prestamo> findByEstadoIgnoreCase(String estado);
     List<Prestamo> findByEstadoIgnoreCaseAndActivoTrue(String estado);
 }

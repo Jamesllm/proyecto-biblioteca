@@ -17,7 +17,7 @@
 
   h1 {
     margin-bottom: $espacio-m;
-    font-size: 1.6rem;
+    font-size: $texto-xl;
   }
 }
 
@@ -38,24 +38,33 @@
   > span:first-child {
     display: block;
     margin-bottom: $espacio-xs;
-    font-size: $texto-s;
-    font-weight: 600;
+    font-size: $texto-m;
+    font-weight: 500;
+    line-height: 20px;
   }
 }
 
+// Controles de 36 px: 7 + 20 + 7 de contenido más 1 px de borde arriba y abajo.
 input,
 select,
 textarea {
   width: 100%;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid $color-borde;
+  padding: 7px $espacio-sm;
+  border: 1px solid $color-borde-control;
   border-radius: $radio;
   background: $color-superficie;
   color: inherit;
   font: inherit;
+  font-size: $texto-base;
+  line-height: 20px;
+  transition: border-color $duracion-rapida $curva;
 
   &:hover:not(:disabled) {
-    border-color: $color-tinta-suave;
+    border-color: rgba(17, 24, 39, 0.32);
+  }
+
+  &:focus {
+    border-color: $color-primario;
   }
 
   &.ng-invalid.ng-touched {
@@ -63,7 +72,7 @@ textarea {
   }
 
   &:disabled {
-    background: $color-neutro-fondo;
+    background: $color-elevado;
     color: $color-tinta-suave;
   }
 }
@@ -77,23 +86,33 @@ textarea {
   display: block;
   margin-top: $espacio-xs;
   color: $color-peligro;
-  font-size: 0.85rem;
+  font-size: $texto-s;
+  line-height: 20px;
 }
 
 .ayuda-campo {
   display: block;
   margin-top: $espacio-xs;
-  color: $color-tinta-suave;
-  font-size: 0.85rem;
+  color: $color-tinta-tenue;
+  font-size: $texto-s;
+  line-height: 20px;
+}
+
+// Resumen de datos dentro de un formulario (por ejemplo, el préstamo a devolver).
+.formulario .ficha {
+  margin-bottom: $espacio-m;
+  padding: $espacio-m;
+  border-radius: $radio;
 }
 
 .alerta {
   margin: 0 0 $espacio-m;
-  padding: 0.65rem 0.85rem;
+  padding: $espacio-sm $espacio-m;
   border-radius: $radio;
   background: $color-peligro-fondo;
   color: $color-peligro;
-  font-size: 0.92rem;
+  font-size: $texto-m;
+  line-height: 20px;
 
   &--aviso {
     background: $color-aviso-fondo;

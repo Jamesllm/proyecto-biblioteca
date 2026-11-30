@@ -15,7 +15,7 @@ import { ConfirmacionService } from '../../core/services/confirmacion.service';
             <button
               type="button"
               class="btn"
-              [class.btn--peligro]="solicitud.peligro"
+              [class.btn--destructivo]="solicitud.peligro"
               [class.btn--primario]="!solicitud.peligro"
               (click)="servicio.responder(true)"
             >
@@ -36,22 +36,35 @@ import { ConfirmacionService } from '../../core/services/confirmacion.service';
       display: grid;
       place-items: center;
       padding: $espacio-m;
-      background: rgba($color-marino, 0.55);
+      background: rgba(17, 24, 39, 0.4);
+      animation: aparecer $duracion-media $curva;
     }
 
     .dialogo {
       width: min(420px, 100%);
       padding: $espacio-l;
-      border-radius: $radio;
+      border-radius: $radio-panel;
       background: $color-superficie;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     }
 
     h2 {
-      font-size: 1.2rem;
+      font-size: $texto-l;
+    }
+
+    p {
+      margin: $espacio-s 0 $espacio-l;
+      color: $color-tinta-suave;
     }
 
     .acciones {
       justify-content: flex-end;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+      }
     }
   `,
 })

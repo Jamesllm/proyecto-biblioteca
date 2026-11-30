@@ -24,7 +24,7 @@ export class Registro {
   protected readonly form = this.fb.group(
     {
       nombre: ['', [Validators.required, noSoloEspacios, Validators.maxLength(255)]],
-      dni: ['', [Validators.pattern(/^\d{8,15}$/)]],
+      dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmar: ['', Validators.required],
@@ -45,7 +45,7 @@ export class Registro {
       nombre: nombre.trim(),
       email,
       password,
-      dni: dni || undefined,
+      dni,
       telefono: telefono || undefined,
       direccion: direccion || undefined,
     };
@@ -54,7 +54,7 @@ export class Registro {
     this.error.set('');
     this.auth.registrar(datos).subscribe({
       next: () => {
-        this.notificaciones.exito('Tu cuenta fue creada correctamente.');
+        this.notificaciones.exito('Cuenta creada');
         void this.router.navigate(['/libros']);
       },
       error: (error: unknown) => {

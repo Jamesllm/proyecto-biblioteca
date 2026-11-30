@@ -24,7 +24,7 @@
       <span>Estado de conservación</span>
       <select formControlName="estadoConservacion">
         @for (opcion of conservaciones; track opcion) {
-          <option [value]="opcion">{{ opcion }}</option>
+          <option [value]="opcion">{{ opcion | etiqueta }}</option>
         }
       </select>
     </label>
@@ -32,11 +32,11 @@
       <span>Estado de circulación</span>
       <select formControlName="estado">
         @for (opcion of estados; track opcion) {
-          <option [value]="opcion" [disabled]="opcion === 'PRESTADO'">{{ opcion }}</option>
+          <option [value]="opcion" [disabled]="opcion === 'PRESTADO'">{{ opcion | etiqueta }}</option>
         }
       </select>
       @if (form.controls.estado.disabled) {
-        <small class="ayuda-campo">El estado cambiará cuando se registre la devolución.</small>
+        <small class="ayuda-campo">El estado cambiará cuando se registre la devolución</small>
       }
     </label>
   </div>

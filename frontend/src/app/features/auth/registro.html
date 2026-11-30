@@ -13,9 +13,9 @@
 
   <div class="fila-campos">
     <label class="campo">
-      <span>DNI (opcional)</span>
-      <input type="text" formControlName="dni" inputmode="numeric" />
-      <app-field-error [control]="form.controls.dni" mensajeFormato="El DNI debe tener entre 8 y 15 dígitos." />
+      <span>DNI</span>
+      <input type="text" formControlName="dni" inputmode="numeric" maxlength="8" />
+      <app-field-error [control]="form.controls.dni" mensajeFormato="El DNI debe tener 8 dígitos" />
     </label>
     <label class="campo">
       <span>Teléfono (opcional)</span>
@@ -47,7 +47,7 @@
       <input type="password" formControlName="confirmar" autocomplete="new-password" />
       <app-field-error [control]="form.controls.confirmar" etiqueta="La confirmación" />
       @if (form.hasError('noCoincide') && form.controls.confirmar.touched) {
-        <small class="error-campo" role="alert">Las contraseñas no coinciden.</small>
+        <small class="error-campo" role="alert">Las contraseñas no coinciden</small>
       }
     </label>
   </div>

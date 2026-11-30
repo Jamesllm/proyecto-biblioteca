@@ -1,7 +1,9 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.models.Categoria;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.repositories.CategoriaRepository;
+import com.proyecto.biblioteca.repositories.LibroRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +15,11 @@ import java.util.Optional;
 public class CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
+    private final LibroRepository libroRepository;
 
-    public CategoriaService(CategoriaRepository categoriaRepository) {
+    public CategoriaService(CategoriaRepository categoriaRepository, LibroRepository libroRepository) {
         this.categoriaRepository = categoriaRepository;
+        this.libroRepository = libroRepository;
     }
 
     @Transactional(readOnly = true)
@@ -47,6 +51,10 @@ public class CategoriaService {
     public boolean eliminar(Long id) {
         if (id == null) return false;
         return categoriaRepository.findByIdAndActivoTrue(id).map(categoria -> {
+            int libros = libroRepository.findByIdCategoriaAndActivoTrue(id).size();
+            if (libros > 0) {
+                throw new ReglaNegocioException("No se puede eliminar la categoría porque tiene " + libros + " libro(s) activo(s) en el catálogo.");
+            }
             categoria.setActivo(false);
             categoriaRepository.save(categoria);
             return true;

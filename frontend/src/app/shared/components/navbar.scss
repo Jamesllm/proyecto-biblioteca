@@ -1,16 +1,13 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
-$texto-lateral: #c9d4e8;
-
-// Botón con borde claro para fondos azul marino.
+// Botón con línea clara para fondos azul marino.
 @mixin boton-oscuro {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.16);
   background: transparent;
   color: #fff;
 
   &:hover:not(:disabled) {
-    border-color: #fff;
     background: $color-marino-claro;
   }
 }
@@ -36,7 +33,7 @@ $texto-lateral: #c9d4e8;
     padding: $espacio-l $espacio-l $espacio-m;
 
     @include movil {
-      padding: 0.8rem $espacio-m;
+      padding: $espacio-sm $espacio-m;
     }
   }
 
@@ -62,29 +59,35 @@ $texto-lateral: #c9d4e8;
 .marca {
   color: #fff;
   font-family: $fuente-titulos;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: $texto-l;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .hamburguesa {
   display: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border: 0;
+  border-radius: $radio;
   background: none;
   color: #fff;
-  font-size: 1.4rem;
   cursor: pointer;
 
+  &:hover {
+    background: $color-marino-claro;
+  }
+
   @include movil {
-    display: block;
+    display: grid;
   }
 }
 
 .menu {
   display: flex;
   flex-direction: column;
-  gap: $espacio-m;
+  gap: $espacio-l;
   padding: 0 $espacio-m;
 
   &__grupo {
@@ -97,25 +100,34 @@ $texto-lateral: #c9d4e8;
     @include rotulo;
     margin: 0 0 $espacio-xs;
     padding: 0 $espacio-s;
-    color: $color-acento;
+    color: $texto-lateral-tenue;
   }
 
   a {
-    padding: 0.4rem $espacio-s;
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 6px $espacio-s;
     border-radius: $radio;
     color: $texto-lateral;
-    font-size: 0.94rem;
+    font-size: $texto-m;
+    line-height: 20px;
     text-decoration: none;
+    transition:
+      background-color $duracion-rapida $curva,
+      color $duracion-rapida $curva;
 
     &:hover {
       background: $color-marino-claro;
       color: #fff;
     }
 
+    // Activo: un paso de superficie con una línea fina de luz arriba.
     &.activo {
-      background: $color-acento;
-      color: $color-marino;
-      font-weight: 600;
+      background: $color-marino-activo;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 500;
     }
 
     &:focus-visible {
@@ -129,12 +141,12 @@ $texto-lateral: #c9d4e8;
   flex-direction: column;
   gap: $espacio-s;
   padding: $espacio-m;
-  border-top: 1px solid $color-marino-claro;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 
   &__usuario {
     color: #fff;
-    font-size: $texto-s;
-    line-height: 1.3;
+    font-size: $texto-m;
+    line-height: 20px;
     text-decoration: none;
 
     strong,
@@ -142,14 +154,19 @@ $texto-lateral: #c9d4e8;
       display: block;
     }
 
+    strong {
+      font-weight: 500;
+    }
+
     small {
-      color: $texto-lateral;
+      color: $texto-lateral-tenue;
+      font-size: $texto-xs;
+      line-height: 16px;
     }
   }
 
   .btn {
     @include boton-oscuro;
-    text-align: center;
   }
 }
 
@@ -162,12 +179,12 @@ $texto-lateral: #c9d4e8;
     align-items: center;
     justify-content: space-between;
     gap: $espacio-s $espacio-m;
-    max-width: 1160px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 0.8rem $espacio-xl;
+    padding: $espacio-sm $espacio-xg;
 
     @include movil {
-      padding: 0.8rem $espacio-m;
+      padding: $espacio-sm $espacio-m;
     }
   }
 
@@ -180,9 +197,10 @@ $texto-lateral: #c9d4e8;
     @include boton-oscuro;
   }
 
+  // Acción principal sobre fondo oscuro: blanco hueso con texto marino.
   .superior__principal {
-    border-color: $color-acento;
-    background: $color-acento;
+    border-color: $color-fondo;
+    background: $color-fondo;
     color: $color-marino;
 
     &:hover:not(:disabled) {

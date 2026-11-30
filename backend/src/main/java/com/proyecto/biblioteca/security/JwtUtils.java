@@ -20,7 +20,7 @@ public class JwtUtils {
     @Value("${app.jwt.secret:ClaveSecretaSuperSeguraParaElSistemaDeBibliotecaSpringSecurityJwt2026!}")
     private String jwtSecret;
 
-    @Value("${app.jwt.expiration-ms:86400000}") // 24 horas por defecto
+    @Value("${app.jwt.expiration-ms:900000}") // 15 minutos por defecto
     private long jwtExpirationMs;
 
     private SecretKey getSigningKey() {

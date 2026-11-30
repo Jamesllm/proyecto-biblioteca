@@ -10,20 +10,31 @@
       }
     </app-page-header>
 
-    <section class="ficha">
-      <dl>
-        <dt>ISBN</dt>
-        <dd class="dato">{{ libro.isbn }}</dd>
-        <dt>Categoría</dt>
-        <dd>{{ libro.categoria?.nombre }}</dd>
-        <dt>Editorial</dt>
-        <dd>{{ libro.editorial?.nombre }}</dd>
-        <dt>Año</dt>
-        <dd>{{ libro.anioPublicacion }}</dd>
-        <dt>Sinopsis</dt>
-        <dd>{{ libro.sinopsis || '—' }}</dd>
-      </dl>
-    </section>
+    <div class="obra">
+      <!-- Momento: la ficha bibliográfica, como las del fichero de catálogo -->
+      <article class="ficha-catalogo" aria-label="Ficha bibliográfica">
+        <header class="ficha-catalogo__cabecera">
+          <span>{{ libro.categoria?.nombre }}</span>
+          <span>ISBN {{ libro.isbn }}</span>
+        </header>
+        <p class="ficha-catalogo__autor">{{ libro.autor?.nombre }}</p>
+        <p class="ficha-catalogo__titulo">{{ libro.titulo }}</p>
+        <p>{{ libro.editorial?.nombre }}, {{ libro.anioPublicacion }}</p>
+        <p class="ficha-catalogo__copias">
+          {{ detalle.datos().ejemplares.length }} ejemplares · {{ cantidadDisponibles() }} en el estante
+        </p>
+        <span class="ficha-catalogo__perforacion" aria-hidden="true"></span>
+      </article>
+
+      <section class="obra__resumen">
+        <p class="obra__disponibles">
+          <span class="obra__cifra">{{ cantidadDisponibles() }}</span>
+          de {{ detalle.datos().ejemplares.length }} copias disponibles para préstamo
+        </p>
+        <h2>Sinopsis</h2>
+        <p class="obra__sinopsis">{{ libro.sinopsis || 'Esta obra todavía no tiene sinopsis' }}</p>
+      </section>
+    </div>
 
     <section class="seccion">
       <app-page-header titulo="Ejemplares">
@@ -34,12 +45,12 @@
 
       @if (!auth.autenticado() && hayDisponibles()) {
         <p class="alerta alerta--aviso">
-          <a routerLink="/login">Inicia sesión</a> para solicitar un préstamo o reservar este título.
+          <a routerLink="/login">Inicia sesión</a> para solicitar un préstamo o reservar este título
         </p>
       }
 
       @if (detalle.datos().ejemplares.length === 0) {
-        <p class="mensaje-estado">Esta obra todavía no tiene ejemplares registrados.</p>
+        <p class="mensaje-estado">Esta obra todavía no tiene ejemplares registrados</p>
       } @else {
         <div class="tabla-contenedor">
           <table class="tabla">
@@ -57,9 +68,9 @@
             <tbody>
               @for (ejemplar of detalle.datos().ejemplares; track ejemplar.id) {
                 <tr>
-                  <td>N.° {{ ejemplar.numeroCopia }}</td>
+                  <td class="dato">N.° {{ ejemplar.numeroCopia }}</td>
                   <td>{{ ejemplar.ubicacion || '—' }}</td>
-                  <td>{{ ejemplar.estadoConservacion }}</td>
+                  <td>{{ ejemplar.estadoConservacion | etiqueta }}</td>
                   <td><app-estado-badge [estado]="ejemplar.estado" /></td>
                   @if (auth.esLector() || auth.esPersonal()) {
                     <td>

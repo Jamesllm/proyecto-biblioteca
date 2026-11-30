@@ -36,7 +36,7 @@ export class ReservaList implements OnInit {
   }
 
   protected atender(reserva: Reserva): void {
-    this.ejecutar(this.api.atender(reserva.id), 'Reserva marcada como atendida.');
+    this.ejecutar(this.api.atender(reserva.id), 'Reserva marcada como atendida');
   }
 
   protected async cancelar(reserva: Reserva): Promise<void> {
@@ -47,7 +47,7 @@ export class ReservaList implements OnInit {
       peligro: true,
     });
     if (confirmado) {
-      this.ejecutar(this.api.cancelar(reserva.id), 'Reserva cancelada correctamente.');
+      this.ejecutar(this.api.cancelar(reserva.id), 'Reserva cancelada');
     }
   }
 

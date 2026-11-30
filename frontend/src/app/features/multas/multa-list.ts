@@ -11,6 +11,7 @@ import { DataState } from '../../shared/components/data-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { PageHeader } from '../../shared/components/page-header';
 import { SolesPipe } from '../../shared/pipes/soles.pipe';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 interface DatosMultas {
   multas: Multa[];
@@ -19,7 +20,7 @@ interface DatosMultas {
 
 @Component({
   selector: 'app-multa-list',
-  imports: [DatePipe, RouterLink, PageHeader, DataState, EstadoBadge, SolesPipe],
+  imports: [DatePipe, RouterLink, PageHeader, DataState, EstadoBadge, SolesPipe, EtiquetaPipe],
   templateUrl: './multa-list.html',
 })
 export class MultaList implements OnInit {

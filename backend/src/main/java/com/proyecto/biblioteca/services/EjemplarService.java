@@ -1,7 +1,9 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.models.Ejemplar;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.repositories.EjemplarRepository;
+import com.proyecto.biblioteca.repositories.PrestamoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +15,11 @@ import java.util.Optional;
 public class EjemplarService {
 
     private final EjemplarRepository ejemplarRepository;
+    private final PrestamoRepository prestamoRepository;
 
-    public EjemplarService(EjemplarRepository ejemplarRepository) {
+    public EjemplarService(EjemplarRepository ejemplarRepository, PrestamoRepository prestamoRepository) {
         this.ejemplarRepository = ejemplarRepository;
+        this.prestamoRepository = prestamoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +91,9 @@ public class EjemplarService {
     public boolean eliminar(Long id) {
         if (id == null) return false;
         return ejemplarRepository.findByIdAndActivoTrue(id).map(e -> {
+            if (prestamoRepository.existsByIdEjemplarAndEstadoInAndActivoTrue(id, List.of("ACTIVO", "VENCIDO"))) {
+                throw new ReglaNegocioException("No se puede eliminar el ejemplar porque tiene un préstamo sin devolver.");
+            }
             e.setActivo(false);
             ejemplarRepository.save(e);
             return true;

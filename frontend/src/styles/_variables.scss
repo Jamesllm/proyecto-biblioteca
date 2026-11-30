@@ -1,45 +1,76 @@
-// Concepto: sala de catálogo. Azul de encuadernación, ocre de lomo y datos
-// en monoespaciada, como las fichas y los sellos de una biblioteca.
+// Dirección (unslop): el fichero de catálogo de una biblioteca.
+// Superficies casi neutras, tinta azul como único acento de la interfaz
+// y el ocre reservado a la firma: la ficha de catálogo de cada libro.
 
-// Paleta
-$color-fondo: #eef1f6;
+// Rampa neutra (ligeramente fría, como papel bajo luz de sala de lectura)
+$color-fondo: #f3f5f8;
 $color-superficie: #ffffff;
-$color-tinta: #141d33;
-$color-tinta-suave: #56617a;
-$color-borde: #d5dbe7;
+$color-elevado: #eceff4;
+$color-tinta: #111827;
+$color-tinta-suave: #4b5565;
+$color-tinta-tenue: #6b7487;
+$color-borde: rgba(17, 24, 39, 0.1);
+$color-borde-control: rgba(17, 24, 39, 0.2);
+$color-neutro-fondo: $color-elevado;
+
+// Barra lateral
 $color-marino: #10233f;
 $color-marino-claro: #1b3459;
+$color-marino-activo: #22406b;
+$texto-lateral: #c9d4e8;
+$texto-lateral-tenue: #8fa0bd;
+
+// Acento de la interfaz: acción principal, selección y la cifra que importa
 $color-primario: #1f4fa3;
 $color-primario-oscuro: #173b7a;
-$color-acento: #f4b62d;
+
+// Firma: ocre de ficha de catálogo, solo en lo que representa un libro
+$color-acento: #e0a21c;
+
+// Semánticos, atenuados para convivir con la rampa
 $color-exito: #12704f;
-$color-exito-fondo: #dcf3ea;
+$color-exito-punto: #16a34a;
+$color-exito-fondo: #e4f4ec;
 $color-peligro: #b4232f;
-$color-peligro-fondo: #fde7e8;
+$color-peligro-punto: #dc2626;
+$color-peligro-fondo: #fdecec;
 $color-aviso: #8a5a00;
-$color-aviso-fondo: #fdf0cf;
-$color-neutro-fondo: #e4e9f1;
+$color-aviso-punto: #d97706;
+$color-aviso-fondo: #fdf3dc;
 
 // Tipografía
 $fuente-base: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
 $fuente-titulos: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
 $fuente-datos: 'JetBrains Mono', Consolas, 'Courier New', monospace;
 
-// Escala tipográfica
+// Escala tipográfica: 12 meta, 13 ayudas, 14 interfaz, 15 cuerpo, 18 secciones, 28 títulos
 $texto-xs: 0.75rem;
-$texto-s: 0.875rem;
-$texto-m: 1rem;
-$texto-l: 1.25rem;
-$texto-xl: 2rem;
+$texto-s: 0.8125rem;
+$texto-m: 0.875rem;
+$texto-base: 0.9375rem;
+$texto-l: 1.125rem;
+$texto-xl: 1.75rem;
 
-// Espaciado y forma
-$espacio-xs: 0.25rem;
-$espacio-s: 0.5rem;
-$espacio-m: 1rem;
-$espacio-l: 1.5rem;
-$espacio-xl: 2.5rem;
-$radio: 6px;
+// Espaciado en la cuadrícula de 4 px
+$espacio-xs: 4px;
+$espacio-s: 8px;
+$espacio-sm: 12px;
+$espacio-m: 16px;
+$espacio-l: 24px;
+$espacio-xg: 32px;
+$espacio-xl: 40px;
+
+// Radios: control 8, tarjeta 12, panel 16; los internos restan el padding
+$radio-chico: 4px;
+$radio: 8px;
+$radio-tarjeta: 12px;
+$radio-panel: 16px;
 $ancho-lateral: 248px;
+
+// Movimiento: una curva y pocas duraciones
+$curva: cubic-bezier(0.22, 1, 0.36, 1);
+$duracion-rapida: 150ms;
+$duracion-media: 200ms;
 
 // Puntos de quiebre
 $movil: 820px;

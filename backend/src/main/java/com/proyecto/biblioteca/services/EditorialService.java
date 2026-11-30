@@ -1,7 +1,9 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.models.Editorial;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.repositories.EditorialRepository;
+import com.proyecto.biblioteca.repositories.LibroRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,9 +15,11 @@ import java.util.Optional;
 public class EditorialService {
 
     private final EditorialRepository editorialRepository;
+    private final LibroRepository libroRepository;
 
-    public EditorialService(EditorialRepository editorialRepository) {
+    public EditorialService(EditorialRepository editorialRepository, LibroRepository libroRepository) {
         this.editorialRepository = editorialRepository;
+        this.libroRepository = libroRepository;
     }
 
     @Transactional(readOnly = true)
@@ -48,6 +52,10 @@ public class EditorialService {
     public boolean eliminar(Long id) {
         if (id == null) return false;
         return editorialRepository.findByIdAndActivoTrue(id).map(editorial -> {
+            int libros = libroRepository.findByIdEditorialAndActivoTrue(id).size();
+            if (libros > 0) {
+                throw new ReglaNegocioException("No se puede eliminar la editorial porque tiene " + libros + " libro(s) activo(s) en el catálogo.");
+            }
             editorial.setActivo(false);
             editorialRepository.save(editorial);
             return true;

@@ -50,7 +50,7 @@
             <dt>Estado</dt>
             <dd><app-estado-badge [estado]="multa.estado" /></dd>
             <dt>Tipo</dt>
-            <dd>{{ multa.tipoMulta }}</dd>
+            <dd>{{ multa.tipoMulta | etiqueta }}</dd>
             <dt>Monto</dt>
             <dd>{{ multa.monto | soles }}</dd>
             <dt>Motivo</dt>

@@ -45,7 +45,7 @@ export class MaestroList implements OnInit {
     }
     this.api.eliminar(recurso, registro.id).subscribe({
       next: () => {
-        this.notificaciones.exito('Registro eliminado correctamente.');
+        this.notificaciones.exito('Registro eliminado');
         this.registros.cargar();
       },
       error: (error: unknown) => this.notificaciones.error(mensajeError(error)),

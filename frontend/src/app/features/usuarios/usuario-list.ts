@@ -49,7 +49,7 @@ export class UsuarioList implements OnInit {
     }
     this.api.eliminar(usuario.id).subscribe({
       next: () => {
-        this.notificaciones.exito('Usuario eliminado correctamente.');
+        this.notificaciones.exito('Usuario eliminado');
         this.usuarios.cargar();
       },
       error: (error: unknown) => this.notificaciones.error(mensajeError(error)),

@@ -8,10 +8,11 @@ import { NotificacionService } from '../../core/services/notificacion.service';
 import { aplicarErroresServidor, mensajeError } from '../../core/utils/api-error';
 import { FieldError } from '../../shared/components/field-error';
 import { SolesPipe } from '../../shared/pipes/soles.pipe';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 @Component({
   selector: 'app-pago-form',
-  imports: [ReactiveFormsModule, RouterLink, FieldError, SolesPipe],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, SolesPipe, EtiquetaPipe],
   templateUrl: './pago-form.html',
 })
 export class PagoForm implements OnInit {

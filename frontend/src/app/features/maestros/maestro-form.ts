@@ -65,7 +65,7 @@ export class MaestroForm implements OnInit {
     this.error.set('');
     operacion.subscribe({
       next: () => {
-        this.notificaciones.exito('Registro guardado correctamente.');
+        this.notificaciones.exito('Registro guardado');
         void this.router.navigate(['/', recurso]);
       },
       error: (error: unknown) => {

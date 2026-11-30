@@ -62,14 +62,12 @@ public class AuthService {
             throw new IllegalArgumentException("Ya existe un usuario registrado con el email: " + registerDTO.getEmail());
         }
 
-        if (registerDTO.getDni() != null && !registerDTO.getDni().isBlank()) {
-            if (usuarioRepository.findByDni(registerDTO.getDni().trim()).isPresent()) {
-                throw new IllegalArgumentException("Ya existe un usuario registrado con el DNI: " + registerDTO.getDni());
-            }
+        if (usuarioRepository.findByDni(registerDTO.getDni().trim()).isPresent()) {
+            throw new IllegalArgumentException("Ya existe un usuario registrado con el DNI: " + registerDTO.getDni());
         }
 
         Usuario usuario = new Usuario();
-        usuario.setDni(registerDTO.getDni() != null ? registerDTO.getDni().trim() : null);
+        usuario.setDni(registerDTO.getDni().trim());
         usuario.setNombre(registerDTO.getNombre());
         usuario.setEmail(registerDTO.getEmail().trim().toLowerCase());
         usuario.setPassword(passwordEncoder.encode(registerDTO.getPassword()));

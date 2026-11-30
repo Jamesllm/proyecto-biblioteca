@@ -1,6 +1,8 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.models.Libro;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
+import com.proyecto.biblioteca.repositories.EjemplarRepository;
 import com.proyecto.biblioteca.repositories.LibroRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +15,11 @@ import java.util.Optional;
 public class LibroService {
 
     private final LibroRepository libroRepository;
+    private final EjemplarRepository ejemplarRepository;
 
-    public LibroService(LibroRepository libroRepository) {
+    public LibroService(LibroRepository libroRepository, EjemplarRepository ejemplarRepository) {
         this.libroRepository = libroRepository;
+        this.ejemplarRepository = ejemplarRepository;
     }
 
     @Transactional(readOnly = true)
@@ -55,6 +59,10 @@ public class LibroService {
     public boolean eliminar(String isbn) {
         if (isbn == null) return false;
         return libroRepository.findByIsbnAndActivoTrue(isbn.trim()).map(existente -> {
+            int ejemplares = ejemplarRepository.findByIsbnAndActivoTrue(existente.getIsbn()).size();
+            if (ejemplares > 0) {
+                throw new ReglaNegocioException("No se puede eliminar el libro porque tiene " + ejemplares + " ejemplar(es) registrado(s). Elimina primero sus ejemplares.");
+            }
             existente.setActivo(false);
             libroRepository.save(existente);
             return true;

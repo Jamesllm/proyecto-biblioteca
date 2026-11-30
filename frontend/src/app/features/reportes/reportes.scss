@@ -1,0 +1,253 @@
+@use 'sass:list';
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// Cifras compactas: etiqueta, número y con qué se compara. Sin gráficos de relleno.
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: $espacio-m;
+
+  @include movil {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cifra {
+  @include tarjeta;
+  padding: $espacio-m $espacio-l;
+
+  p {
+    margin: 0;
+  }
+
+  &__etiqueta {
+    color: $color-tinta-suave;
+    font-size: $texto-m;
+    line-height: 20px;
+  }
+
+  &__valor {
+    margin: $espacio-s 0 $espacio-xs !important;
+    font-family: $fuente-titulos;
+    font-size: $texto-xl;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    &--clave {
+      color: $color-primario;
+    }
+  }
+
+  &__contexto {
+    color: $color-tinta-tenue;
+    font-size: $texto-s;
+    line-height: 20px;
+  }
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: $espacio-m;
+  margin-top: $espacio-m;
+
+  @include movil {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  @include tarjeta;
+  padding: $espacio-l;
+
+  h2 {
+    font-size: $texto-l;
+  }
+
+  &__nota {
+    margin: $espacio-xs 0 $espacio-l;
+    color: $color-tinta-tenue;
+    font-size: $texto-s;
+    line-height: 20px;
+  }
+}
+
+// Momento: el estante de la colección. Lomos encuadernados en tintas azules,
+// huecos punteados para lo prestado y ocre para lo que está en mantenimiento.
+$tonos-lomo: #1f3b63, #2b4c7e, #3b5578, #55657f;
+
+.estante {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px;
+  height: 200px;
+  padding: 0 $espacio-sm;
+  border-bottom: 8px solid $color-marino;
+  border-radius: 0 0 $radio-chico $radio-chico;
+  overflow: hidden;
+}
+
+.lomo {
+  position: relative;
+  flex: none;
+  border-radius: 3px 3px 0 0;
+
+  // Etiqueta del lomo, como las de clasificación en una biblioteca.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 12%;
+    right: 3px;
+    left: 3px;
+    height: 10%;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  @for $i from 1 through list.length($tonos-lomo) {
+    &--tono-#{$i - 1} {
+      background: list.nth($tonos-lomo, $i);
+    }
+  }
+
+  &--prestado {
+    border: 1.5px dashed rgba(17, 24, 39, 0.4);
+    border-bottom: 0;
+    background: rgba(17, 24, 39, 0.04);
+
+    &::before {
+      display: none;
+    }
+  }
+
+  &--mantenimiento {
+    background: #c48a16;
+  }
+}
+
+.barra-coleccion {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  border-radius: $radio-chico;
+  background: $color-elevado;
+
+  &__tramo--disponible {
+    background: #2b4c7e;
+  }
+
+  &__tramo--mantenimiento {
+    background: #c48a16;
+  }
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $espacio-s $espacio-l;
+  margin: $espacio-m 0 0;
+  padding: 0;
+  color: $color-tinta-suave;
+  font-size: $texto-m;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: $espacio-s;
+  }
+
+  &__muestra {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+
+    &--disponible {
+      background: #2b4c7e;
+    }
+
+    &--prestado {
+      border: 1.5px dashed rgba(17, 24, 39, 0.4);
+    }
+
+    &--mantenimiento {
+      background: #c48a16;
+    }
+  }
+
+  &__valor {
+    color: $color-tinta;
+    font-family: $fuente-datos;
+    font-size: $texto-s;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Listas con barras finas: más chicas y distintas del panel principal.
+.lista-barras {
+  display: flex;
+  flex-direction: column;
+  gap: $espacio-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__texto {
+    display: flex;
+    justify-content: space-between;
+    gap: $espacio-s;
+    font-size: $texto-m;
+    line-height: 20px;
+  }
+
+  &__valor {
+    color: $color-tinta-suave;
+    font-family: $fuente-datos;
+    font-size: $texto-s;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__pista {
+    display: block;
+    height: 4px;
+    margin-top: $espacio-xs;
+    overflow: hidden;
+    border-radius: 2px;
+    background: $color-elevado;
+  }
+
+  &__barra {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: #9aa6ba;
+
+    &--destacada {
+      background: $color-primario;
+    }
+  }
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: $espacio-s $espacio-m;
+  margin: 0;
+  font-size: $texto-m;
+  line-height: 20px;
+
+  dt {
+    color: $color-tinta-suave;
+  }
+
+  dd {
+    margin: 0;
+    font-family: $fuente-datos;
+    font-size: $texto-s;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}

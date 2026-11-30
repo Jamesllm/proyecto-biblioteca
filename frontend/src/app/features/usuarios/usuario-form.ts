@@ -8,10 +8,11 @@ import { UsuarioService } from '../../core/services/usuario.service';
 import { aplicarErroresServidor, mensajeError } from '../../core/utils/api-error';
 import { noSoloEspacios } from '../../core/validators/validadores';
 import { FieldError } from '../../shared/components/field-error';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 @Component({
   selector: 'app-usuario-form',
-  imports: [ReactiveFormsModule, RouterLink, FieldError],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, EtiquetaPipe],
   templateUrl: './usuario-form.html',
 })
 export class UsuarioForm implements OnInit {
@@ -31,7 +32,7 @@ export class UsuarioForm implements OnInit {
 
   protected readonly form = this.fb.group({
     nombre: ['', [Validators.required, noSoloEspacios, Validators.maxLength(255)]],
-    dni: ['', Validators.pattern(/^\d{8,15}$/)],
+    dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     telefono: ['', Validators.maxLength(30)],
@@ -70,7 +71,7 @@ export class UsuarioForm implements OnInit {
     this.error.set('');
     this.operacion().subscribe({
       next: () => {
-        this.notificaciones.exito('Usuario guardado correctamente.');
+        this.notificaciones.exito('Usuario guardado');
         void this.router.navigate(['/usuarios']);
       },
       error: (error: unknown) => {
@@ -86,7 +87,7 @@ export class UsuarioForm implements OnInit {
     const comunes = {
       ...datos,
       nombre: datos.nombre.trim(),
-      dni: datos.dni || undefined,
+      dni: datos.dni,
       telefono: datos.telefono || undefined,
       direccion: datos.direccion || undefined,
     };

@@ -5,10 +5,11 @@ import { EstadoCarga } from '../../core/utils/estado-carga';
 import { DataState } from '../../shared/components/data-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { PageHeader } from '../../shared/components/page-header';
+import { EtiquetaPipe } from '../../shared/pipes/etiqueta.pipe';
 
 @Component({
   selector: 'app-perfil',
-  imports: [PageHeader, DataState, EstadoBadge],
+  imports: [PageHeader, DataState, EstadoBadge, EtiquetaPipe],
   template: `
     <app-page-header titulo="Mi perfil" />
     <app-data-state [cargando]="perfil.cargando()" [error]="perfil.error()" (reintentar)="perfil.cargar()">
@@ -26,7 +27,7 @@ import { PageHeader } from '../../shared/components/page-header';
             <dt>Dirección</dt>
             <dd>{{ usuario.direccion || '—' }}</dd>
             <dt>Tipo de usuario</dt>
-            <dd>{{ usuario.tipoUsuario }}</dd>
+            <dd>{{ usuario.tipoUsuario | etiqueta }}</dd>
             <dt>Rol</dt>
             <dd>{{ etiquetasRol[usuario.rol] }}</dd>
             <dt>Estado</dt>

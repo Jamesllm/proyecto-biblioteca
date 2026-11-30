@@ -20,14 +20,14 @@
 </app-page-header>
 
 @if (modo() === 'mias' && !auth.puedePagarMultas()) {
-  <p class="alerta alerta--aviso">Tus multas pendientes se cancelan en la biblioteca con el personal.</p>
+  <p class="alerta alerta--aviso">Tus multas pendientes se pagan en la biblioteca, con el personal</p>
 }
 
 <app-data-state
   [cargando]="datos.cargando()"
   [error]="datos.error()"
   [vacio]="visibles().length === 0"
-  mensajeVacio="No hay multas para mostrar."
+  mensajeVacio="No hay multas para mostrar"
   (reintentar)="datos.cargar()"
 >
   <div class="tabla-contenedor">
@@ -53,7 +53,7 @@
             @if (modo() === 'todas') {
               <td>{{ nombreUsuario(multa.idUsuario) }}</td>
             }
-            <td>{{ multa.tipoMulta }}</td>
+            <td>{{ multa.tipoMulta | etiqueta }}</td>
             <td>{{ multa.motivo || '—' }}</td>
             <td>{{ multa.fechaHoraEmision | date: 'dd/MM/yyyy' }}</td>
             <td class="numero">{{ multa.monto | soles }}</td>
