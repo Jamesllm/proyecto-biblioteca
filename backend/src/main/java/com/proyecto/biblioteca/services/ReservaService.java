@@ -60,8 +60,10 @@ public class ReservaService {
             throw new IllegalArgumentException("El ISBN del libro y el ID del usuario son obligatorios.");
         }
 
-        if (usuarioRepository.findByIdAndActivoTrue(reserva.getIdUsuario()).isEmpty()) {
-            throw new IllegalArgumentException("El usuario con ID " + reserva.getIdUsuario() + " no existe o está inactivo.");
+        var usuario = usuarioRepository.findByIdAndActivoTrue(reserva.getIdUsuario())
+                .orElseThrow(() -> new IllegalArgumentException("El usuario con ID " + reserva.getIdUsuario() + " no existe o está inactivo."));
+        if (!usuario.isActivo()) {
+            throw new ReglaNegocioException("El usuario se encuentra " + usuario.getEstado() + " y no puede registrar reservas hasta regularizar su situación.");
         }
 
         if (libroRepository.findByIsbnAndActivoTrue(reserva.getIsbn().trim()).isEmpty()) {
@@ -95,6 +97,7 @@ public class ReservaService {
         if (reserva.getFechaHoraExpiracion() == null) {
             reserva.setFechaHoraExpiracion(reserva.getFechaHoraReserva().plusDays(3));
         }
+        reserva.setId(null);
         reserva.setEstado("PENDIENTE");
         reserva.setActivo(true);
 
@@ -110,6 +113,7 @@ public class ReservaService {
     public boolean cancelarReserva(Long id) {
         if (id == null) return false;
         return reservaRepository.findByIdAndActivoTrue(id).map(r -> {
+            exigirPendiente(r, "cancelar");
             r.setEstado("CANCELADA");
             reservaRepository.save(r);
             return true;
@@ -119,18 +123,29 @@ public class ReservaService {
     public boolean atenderReserva(Long id) {
         if (id == null) return false;
         return reservaRepository.findByIdAndActivoTrue(id).map(r -> {
+            exigirPendiente(r, "atender");
             r.setEstado("ATENDIDA");
             reservaRepository.save(r);
             return true;
         }).orElse(false);
     }
 
+    /** Baja lógica: una reserva PENDIENTE sigue comprometiendo el libro y debe cancelarse primero. */
     public boolean eliminar(Long id) {
         if (id == null) return false;
         return reservaRepository.findByIdAndActivoTrue(id).map(r -> {
+            if ("PENDIENTE".equalsIgnoreCase(r.getEstado())) {
+                throw new ReglaNegocioException("No se puede eliminar una reserva PENDIENTE. Cancélala o atiéndela primero.");
+            }
             r.setActivo(false);
             reservaRepository.save(r);
             return true;
         }).orElse(false);
+    }
+
+    private void exigirPendiente(Reserva reserva, String accion) {
+        if (!"PENDIENTE".equalsIgnoreCase(reserva.getEstado())) {
+            throw new ReglaNegocioException("No se puede " + accion + " la reserva porque está " + reserva.getEstado() + ".");
+        }
     }
 }

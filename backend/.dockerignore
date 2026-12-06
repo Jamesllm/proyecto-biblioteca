@@ -1,0 +1,6 @@
+target/
+wiki/
+*.md
+*.postman_collection.json
+.idea/
+.vscode/

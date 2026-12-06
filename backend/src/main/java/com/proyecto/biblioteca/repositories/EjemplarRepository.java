@@ -17,4 +17,5 @@ public interface EjemplarRepository extends JpaRepository<Ejemplar, Long> {
     List<Ejemplar> findByIsbnAndEstadoIgnoreCaseAndActivoTrue(String isbn, String estado);
     List<Ejemplar> findByEstadoIgnoreCase(String estado);
     List<Ejemplar> findByEstadoIgnoreCaseAndActivoTrue(String estado);
+    List<Ejemplar> findByIsbnAndNumeroCopia(String isbn, Integer numeroCopia);
 }

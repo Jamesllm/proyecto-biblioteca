@@ -64,6 +64,9 @@
                   {{ modo() === 'todas' ? 'Cobrar' : 'Pagar' }}
                 </a>
               }
+              @if (modo() === 'todas' && multa.estado === 'PENDIENTE') {
+                <button type="button" class="btn btn--chico btn--peligro" (click)="anular(multa)">Anular</button>
+              }
             </td>
           </tr>
         }

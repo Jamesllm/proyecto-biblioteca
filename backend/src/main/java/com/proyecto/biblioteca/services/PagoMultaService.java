@@ -1,6 +1,8 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.dto.PagoMultaRequestDTO;
+import com.proyecto.biblioteca.exceptions.DatoInvalidoException;
+import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.models.Multa;
 import com.proyecto.biblioteca.models.PagoMulta;
 import com.proyecto.biblioteca.repositories.PagoMultaRepository;
@@ -10,11 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @Transactional
 public class PagoMultaService {
+
+    private static final Set<String> METODOS = Set.of("EFECTIVO", "TARJETA", "TRANSFERENCIA", "YAPE_PLIN");
 
     private final PagoMultaRepository pagoMultaRepository;
     private final MultaService multaService;
@@ -52,6 +57,12 @@ public class PagoMultaService {
         if ("PAGADA".equalsIgnoreCase(multa.getEstado())) {
             throw new IllegalStateException("La multa con ID " + idMulta + " ya ha sido pagada previamente.");
         }
+        if ("ANULADA".equalsIgnoreCase(multa.getEstado())) {
+            throw new IllegalStateException("La multa con ID " + idMulta + " fue anulada y no requiere pago.");
+        }
+        if (dto.getMetodoPago() != null && !METODOS.contains(dto.getMetodoPago().toUpperCase())) {
+            throw new DatoInvalidoException("metodoPago", "Método de pago no válido. Valores permitidos: " + METODOS + ".");
+        }
 
         if (dto.getMontoPagado() == null || dto.getMontoPagado() < multa.getMonto()) {
             throw new IllegalArgumentException("El monto pagado (" + dto.getMontoPagado() + ") no puede ser menor al monto de la multa (" + multa.getMonto() + ").");
@@ -86,13 +97,17 @@ public class PagoMultaService {
         return guardado;
     }
 
+    /**
+     * Un pago registrado respalda un comprobante emitido y dejó la multa como PAGADA:
+     * eliminarlo (aunque sea lógicamente) dejaría una multa pagada sin respaldo, por lo que se rechaza.
+     * Devuelve false si el pago no existe (404).
+     */
     public boolean eliminar(Long id) {
         if (id == null) return false;
-        return pagoMultaRepository.findByIdAndActivoTrue(id).map(p -> {
-            p.setActivo(false);
-            pagoMultaRepository.save(p);
-            return true;
-        }).orElse(false);
+        Optional<PagoMulta> pago = pagoMultaRepository.findByIdAndActivoTrue(id);
+        if (pago.isEmpty()) return false;
+        throw new ReglaNegocioException("No se puede eliminar el pago " + pago.get().getComprobante()
+                + ": respalda un comprobante emitido y el pago de la multa N.° " + pago.get().getIdMulta() + ".");
     }
 
     public PagoMulta guardar(PagoMulta pago) {

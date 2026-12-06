@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface AutorRepository extends JpaRepository<Autor, Long> {
     List<Autor> findByActivoTrue();
     Optional<Autor> findByIdAndActivoTrue(Long id);
+    Optional<Autor> findFirstByNombreIgnoreCaseAndActivoTrue(String nombre);
 }

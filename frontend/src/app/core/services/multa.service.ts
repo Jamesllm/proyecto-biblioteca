@@ -25,6 +25,11 @@ export class MultaService {
     return this.http.post<PagoMulta>(`${this.url}/${id}/pagar`, datos);
   }
 
+  /** Anula una multa PENDIENTE emitida por error (solo personal). */
+  anular(id: number): Observable<unknown> {
+    return this.http.put(`${this.url}/${id}/anular`, null);
+  }
+
   listarPagos(): Observable<PagoMulta[]> {
     return this.http.get<PagoMulta[]>(`${environment.apiUrl}/pagos-multas`);
   }

@@ -4,8 +4,11 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, map, Observable } from 'rxjs';
 import { Multa, Usuario } from '../../core/models/models';
 import { AuthService } from '../../core/services/auth.service';
+import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { MultaService } from '../../core/services/multa.service';
+import { NotificacionService } from '../../core/services/notificacion.service';
 import { UsuarioService } from '../../core/services/usuario.service';
+import { mensajeError } from '../../core/utils/api-error';
 import { EstadoCarga } from '../../core/utils/estado-carga';
 import { DataState } from '../../shared/components/data-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
@@ -27,6 +30,8 @@ export class MultaList implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly multas = inject(MultaService);
   private readonly usuarios = inject(UsuarioService);
+  private readonly confirmacion = inject(ConfirmacionService);
+  private readonly notificaciones = inject(NotificacionService);
 
   /** Viene de data de la ruta: 'todas' para el personal y 'mias' para el lector. */
   readonly modo = input.required<'todas' | 'mias'>();
@@ -55,6 +60,26 @@ export class MultaList implements OnInit {
 
   protected puedePagar(multa: Multa): boolean {
     return multa.estado === 'PENDIENTE' && (this.modo() === 'todas' || this.auth.puedePagarMultas());
+  }
+
+  /** Anula una multa emitida por error; el backend levanta la sanción si no quedan pendientes. */
+  protected async anular(multa: Multa): Promise<void> {
+    const confirmado = await this.confirmacion.confirmar({
+      titulo: 'Anular multa',
+      mensaje: `¿Deseas anular la multa N.° ${multa.id}? Quedará registrada como ANULADA y no se podrá cobrar.`,
+      textoConfirmar: 'Anular multa',
+      peligro: true,
+    });
+    if (!confirmado) {
+      return;
+    }
+    this.multas.anular(multa.id).subscribe({
+      next: () => {
+        this.notificaciones.exito('Multa anulada');
+        this.datos.cargar();
+      },
+      error: (error: unknown) => this.notificaciones.error(mensajeError(error)),
+    });
   }
 
   protected cambiarFiltro(soloPendientes: boolean): void {

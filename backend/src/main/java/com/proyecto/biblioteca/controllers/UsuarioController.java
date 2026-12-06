@@ -5,6 +5,7 @@ import com.proyecto.biblioteca.models.Multa;
 import com.proyecto.biblioteca.models.Usuario;
 import com.proyecto.biblioteca.services.MultaService;
 import com.proyecto.biblioteca.services.PrestamoService;
+import com.proyecto.biblioteca.security.ControlAcceso;
 import com.proyecto.biblioteca.services.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,13 +21,16 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
     private final PrestamoService prestamoService;
     private final MultaService multaService;
+    private final ControlAcceso controlAcceso;
 
     public UsuarioController(UsuarioService usuarioService,
                              PrestamoService prestamoService,
-                             MultaService multaService) {
+                             MultaService multaService,
+                             ControlAcceso controlAcceso) {
         this.usuarioService = usuarioService;
         this.prestamoService = prestamoService;
         this.multaService = multaService;
+        this.controlAcceso = controlAcceso;
     }
 
     @GetMapping
@@ -56,7 +60,7 @@ public class UsuarioController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
-        if (usuarioService.eliminar(id)) {
+        if (usuarioService.eliminar(id, controlAcceso.emailSesion())) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -67,6 +71,7 @@ public class UsuarioController {
      */
     @GetMapping("/{id}/prestamos")
     public ResponseEntity<?> listarPrestamosDeUsuario(@PathVariable Long id) {
+        controlAcceso.verificarPropietario(id);
         if (usuarioService.buscarPorId(id).isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado con ID: " + id);
         }
@@ -79,6 +84,7 @@ public class UsuarioController {
      */
     @GetMapping("/{id}/prestamos/activos")
     public ResponseEntity<?> listarPrestamosActivosDeUsuario(@PathVariable Long id) {
+        controlAcceso.verificarPropietario(id);
         if (usuarioService.buscarPorId(id).isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado con ID: " + id);
         }
@@ -91,6 +97,7 @@ public class UsuarioController {
      */
     @GetMapping("/{id}/multas")
     public ResponseEntity<?> listarMultasDeUsuario(@PathVariable Long id) {
+        controlAcceso.verificarPropietario(id);
         if (usuarioService.buscarPorId(id).isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado con ID: " + id);
         }

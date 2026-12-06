@@ -1,6 +1,7 @@
 package com.proyecto.biblioteca.controllers;
 
 import com.proyecto.biblioteca.models.Reserva;
+import com.proyecto.biblioteca.security.ControlAcceso;
 import com.proyecto.biblioteca.services.ReservaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,9 +15,11 @@ import java.util.List;
 public class ReservaController {
 
     private final ReservaService reservaService;
+    private final ControlAcceso controlAcceso;
 
-    public ReservaController(ReservaService reservaService) {
+    public ReservaController(ReservaService reservaService, ControlAcceso controlAcceso) {
         this.reservaService = reservaService;
+        this.controlAcceso = controlAcceso;
     }
 
     @GetMapping
@@ -27,12 +30,16 @@ public class ReservaController {
     @GetMapping("/{id}")
     public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
         return reservaService.buscarPorId(id)
-                .map(ResponseEntity::ok)
+                .map(reserva -> {
+                    controlAcceso.verificarPropietario(reserva.getIdUsuario());
+                    return ResponseEntity.ok(reserva);
+                })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<List<Reserva>> listarPorUsuario(@PathVariable Long idUsuario) {
+        controlAcceso.verificarPropietario(idUsuario);
         return ResponseEntity.ok(reservaService.listarPorUsuario(idUsuario));
     }
 
@@ -43,6 +50,8 @@ public class ReservaController {
 
     @PostMapping
     public ResponseEntity<?> crear(@Valid @RequestBody Reserva reserva) {
+        // Un lector solo puede reservar a su nombre
+        controlAcceso.verificarPropietario(reserva.getIdUsuario());
         try {
             Reserva nueva = reservaService.crearReserva(reserva);
             return ResponseEntity.status(HttpStatus.CREATED).body(nueva);
@@ -53,6 +62,7 @@ public class ReservaController {
 
     @PutMapping("/{id}/cancelar")
     public ResponseEntity<?> cancelar(@PathVariable Long id) {
+        reservaService.buscarPorId(id).ifPresent(reserva -> controlAcceso.verificarPropietario(reserva.getIdUsuario()));
         if (reservaService.cancelarReserva(id)) {
             return ResponseEntity.ok("Reserva cancelada con éxito");
         }

@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface EditorialRepository extends JpaRepository<Editorial, Long> {
     List<Editorial> findByActivoTrue();
     Optional<Editorial> findByIdAndActivoTrue(Long id);
+    Optional<Editorial> findFirstByNombreIgnoreCase(String nombre);
 }

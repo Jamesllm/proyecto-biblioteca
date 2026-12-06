@@ -31,7 +31,7 @@
     <label class="campo">
       <span>Estado de circulación</span>
       <select formControlName="estado">
-        @for (opcion of estados; track opcion) {
+        @for (opcion of estados(); track opcion) {
           <option [value]="opcion" [disabled]="opcion === 'PRESTADO'">{{ opcion | etiqueta }}</option>
         }
       </select>

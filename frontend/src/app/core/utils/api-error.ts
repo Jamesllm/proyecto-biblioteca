@@ -12,6 +12,15 @@ export function mensajeError(error: unknown): string {
 
   const cuerpo: unknown = error.error;
   if (typeof cuerpo === 'string' && cuerpo.trim() && !cuerpo.trimStart().startsWith('<')) {
+    // Peticiones con responseType 'text' reciben el JSON de error como texto: se extrae su mensaje
+    try {
+      const json: unknown = JSON.parse(cuerpo);
+      if (json && typeof json === 'object' && 'mensaje' in json) {
+        return String(json.mensaje);
+      }
+    } catch {
+      // No era JSON: se muestra el texto tal cual
+    }
     return cuerpo;
   }
   if (cuerpo && typeof cuerpo === 'object' && 'mensaje' in cuerpo) {

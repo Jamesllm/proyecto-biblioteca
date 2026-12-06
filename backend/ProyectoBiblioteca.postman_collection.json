@@ -824,6 +824,7 @@
 					"name": "Dashboard general (GET)",
 					"request": {
 						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": "{{baseUrl}}/api/reportes/dashboard"
 					}
 				},
@@ -831,6 +832,7 @@
 					"name": "Reporte de libros por categoria (GET)",
 					"request": {
 						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": "{{baseUrl}}/api/reportes/libros-por-categoria"
 					}
 				},
@@ -838,6 +840,7 @@
 					"name": "Reporte de prestamos por estado (GET)",
 					"request": {
 						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": "{{baseUrl}}/api/reportes/prestamos"
 					}
 				},
@@ -845,6 +848,7 @@
 					"name": "Reporte financiero de multas (GET)",
 					"request": {
 						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
 						"url": "{{baseUrl}}/api/reportes/financiero-multas"
 					}
 				}

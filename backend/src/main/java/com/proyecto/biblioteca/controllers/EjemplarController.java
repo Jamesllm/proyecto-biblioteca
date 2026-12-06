@@ -46,10 +46,7 @@ public class EjemplarController {
 
     @PostMapping
     public ResponseEntity<?> crear(@Valid @RequestBody Ejemplar ejemplar) {
-        if (!libroService.existe(ejemplar.getIsbn())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("No se puede registrar un ejemplar para un ISBN no existente: " + ejemplar.getIsbn());
-        }
+        // EjemplarService valida libro activo, número de copia único y estado permitido
         Ejemplar nuevo = ejemplarService.guardar(ejemplar);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
     }

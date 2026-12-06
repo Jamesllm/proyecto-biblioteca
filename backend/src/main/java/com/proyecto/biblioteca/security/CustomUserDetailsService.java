@@ -36,11 +36,16 @@ public class CustomUserDetailsService implements UserDetailsService {
         return new User(
                 usuario.getEmail(),
                 usuario.getPassword(),
-                usuario.isActivo(), // enabled
+                puedeIniciarSesion(usuario), // enabled: un SANCIONADO entra (para pagar), un dado de baja o INACTIVO no
                 true,               // accountNonExpired
                 true,               // credentialsNonExpired
                 true,               // accountNonLocked
                 Collections.singletonList(new SimpleGrantedAuthority(rol))
         );
+    }
+
+    /** La sanción solo bloquea préstamos y reservas; no impide iniciar sesión para consultar y pagar multas. */
+    private boolean puedeIniciarSesion(Usuario usuario) {
+        return Boolean.TRUE.equals(usuario.getActivo()) && !"INACTIVO".equalsIgnoreCase(usuario.getEstado());
     }
 }

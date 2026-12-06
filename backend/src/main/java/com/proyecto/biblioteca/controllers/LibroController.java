@@ -47,10 +47,7 @@ public class LibroController {
 
     @PostMapping
     public ResponseEntity<?> crear(@Valid @RequestBody Libro libro) {
-        if (libroService.existe(libro.getIsbn())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Ya existe un libro registrado con el ISBN: " + libro.getIsbn());
-        }
+        // LibroService valida ISBN duplicado (incluso de libros dados de baja) y relaciones activas
         Libro nuevo = libroService.guardar(libro);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
     }

@@ -1,6 +1,7 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.models.Categoria;
+import com.proyecto.biblioteca.exceptions.DatoInvalidoException;
 import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.repositories.CategoriaRepository;
 import com.proyecto.biblioteca.repositories.LibroRepository;
@@ -34,14 +35,16 @@ public class CategoriaService {
     }
 
     public Categoria guardar(Categoria categoria) {
-        if (categoria.getActivo() == null) {
-            categoria.setActivo(true);
-        }
+        // Un POST nunca debe sobrescribir ni reactivar un registro existente enviando su id
+        categoria.setId(null);
+        categoria.setActivo(true);
+        validarNombreUnico(null, categoria.getNombre());
         return categoriaRepository.save(categoria);
     }
 
     public Optional<Categoria> actualizar(Long id, Categoria categoriaActualizada) {
         return categoriaRepository.findByIdAndActivoTrue(id).map(existente -> {
+            validarNombreUnico(id, categoriaActualizada.getNombre());
             existente.setNombre(categoriaActualizada.getNombre());
             existente.setDescripcion(categoriaActualizada.getDescripcion());
             return categoriaRepository.save(existente);
@@ -59,5 +62,19 @@ public class CategoriaService {
             categoriaRepository.save(categoria);
             return true;
         }).orElse(false);
+    }
+
+    /**
+     * El nombre es UNIQUE en la tabla: se valida contra todos los registros, incluidos los dados de baja
+     * lógicamente, para devolver un mensaje claro en lugar de un error de base de datos.
+     */
+    private void validarNombreUnico(Long id, String nombre) {
+        if (nombre == null) return;
+        categoriaRepository.findFirstByNombreIgnoreCase(nombre.trim())
+                .filter(otro -> !otro.getId().equals(id))
+                .ifPresent(otro -> {
+                    String detalle = Boolean.TRUE.equals(otro.getActivo()) ? "" : " (está dada de baja)";
+                    throw new DatoInvalidoException("nombre", "Ya existe la categoría '" + otro.getNombre() + "'" + detalle + ".");
+                });
     }
 }

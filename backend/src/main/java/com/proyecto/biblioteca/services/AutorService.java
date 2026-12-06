@@ -1,6 +1,7 @@
 package com.proyecto.biblioteca.services;
 
 import com.proyecto.biblioteca.models.Autor;
+import com.proyecto.biblioteca.exceptions.DatoInvalidoException;
 import com.proyecto.biblioteca.exceptions.ReglaNegocioException;
 import com.proyecto.biblioteca.repositories.AutorRepository;
 import com.proyecto.biblioteca.repositories.LibroRepository;
@@ -34,14 +35,16 @@ public class AutorService {
     }
 
     public Autor guardar(Autor autor) {
-        if (autor.getActivo() == null) {
-            autor.setActivo(true);
-        }
+        // Un POST nunca debe sobrescribir ni reactivar un registro existente enviando su id
+        autor.setId(null);
+        autor.setActivo(true);
+        validarNombreUnico(null, autor.getNombre());
         return autorRepository.save(autor);
     }
 
     public Optional<Autor> actualizar(Long id, Autor autorActualizado) {
         return autorRepository.findByIdAndActivoTrue(id).map(existente -> {
+            validarNombreUnico(id, autorActualizado.getNombre());
             existente.setNombre(autorActualizado.getNombre());
             existente.setNacionalidad(autorActualizado.getNacionalidad());
             existente.setBiografia(autorActualizado.getBiografia());
@@ -60,5 +63,15 @@ public class AutorService {
             autorRepository.save(autor);
             return true;
         }).orElse(false);
+    }
+
+    /** No se admiten dos autores activos con el mismo nombre (sin distinguir mayúsculas). */
+    private void validarNombreUnico(Long id, String nombre) {
+        if (nombre == null) return;
+        autorRepository.findFirstByNombreIgnoreCaseAndActivoTrue(nombre.trim())
+                .filter(otro -> !otro.getId().equals(id))
+                .ifPresent(otro -> {
+                    throw new DatoInvalidoException("nombre", "Ya existe un autor registrado con el nombre '" + otro.getNombre() + "'.");
+                });
     }
 }

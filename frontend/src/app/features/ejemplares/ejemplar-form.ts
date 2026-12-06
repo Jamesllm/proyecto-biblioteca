@@ -25,7 +25,8 @@ export class EjemplarForm implements OnInit {
   readonly id = input<string>();
 
   protected readonly conservaciones = ['EXCELENTE', 'BUENO', 'REGULAR', 'DETERIORADO', 'DAÑADO'];
-  protected readonly estados = ['DISPONIBLE', 'PRESTADO', 'EN_MANTENIMIENTO', 'DADO_DE_BAJA'];
+  /** PRESTADO no se elige a mano: solo se muestra (deshabilitado) si el ejemplar ya está prestado. */
+  protected readonly estados = signal(['DISPONIBLE', 'EN_MANTENIMIENTO', 'DADO_DE_BAJA']);
   protected readonly isbnLibro = signal('');
   protected readonly enviando = signal(false);
   protected readonly error = signal('');
@@ -49,6 +50,7 @@ export class EjemplarForm implements OnInit {
         this.form.patchValue({ ...ejemplar, ubicacion: ejemplar.ubicacion ?? '' });
         // El estado PRESTADO lo controla el flujo de préstamos y devoluciones.
         if (ejemplar.estado === 'PRESTADO') {
+          this.estados.set(['PRESTADO']);
           this.form.controls.estado.disable();
         }
       },

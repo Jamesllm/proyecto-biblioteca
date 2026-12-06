@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
     List<Categoria> findByActivoTrue();
     Optional<Categoria> findByIdAndActivoTrue(Long id);
+    Optional<Categoria> findFirstByNombreIgnoreCase(String nombre);
 }

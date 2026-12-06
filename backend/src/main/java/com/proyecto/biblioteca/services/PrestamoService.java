@@ -10,6 +10,7 @@ import com.proyecto.biblioteca.models.Multa;
 import com.proyecto.biblioteca.models.Prestamo;
 import com.proyecto.biblioteca.models.Usuario;
 import com.proyecto.biblioteca.repositories.PrestamoRepository;
+import com.proyecto.biblioteca.repositories.ReservaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,17 +30,20 @@ public class PrestamoService {
     private final LibroService libroService;
     private final UsuarioService usuarioService;
     private final MultaService multaService;
+    private final ReservaRepository reservaRepository;
 
     public PrestamoService(PrestamoRepository prestamoRepository,
                            EjemplarService ejemplarService,
                            LibroService libroService,
                            UsuarioService usuarioService,
-                           MultaService multaService) {
+                           MultaService multaService,
+                           ReservaRepository reservaRepository) {
         this.prestamoRepository = prestamoRepository;
         this.ejemplarService = ejemplarService;
         this.libroService = libroService;
         this.usuarioService = usuarioService;
         this.multaService = multaService;
+        this.reservaRepository = reservaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -96,14 +100,30 @@ public class PrestamoService {
         if (prestamo.getFechaHoraPrestamo() == null) {
             prestamo.setFechaHoraPrestamo(ahora);
         }
+        if (prestamo.getFechaHoraPrestamo().isAfter(ahora.plusMinutes(5))) {
+            throw new DatoInvalidoException("fechaHoraPrestamo", "La fecha del préstamo no puede ser futura.");
+        }
         if (prestamo.getFechaHoraDevolucionEsperada() == null) {
             prestamo.setFechaHoraDevolucionEsperada(prestamo.getFechaHoraPrestamo().plusDays(14));
         }
+        if (!prestamo.getFechaHoraDevolucionEsperada().isAfter(prestamo.getFechaHoraPrestamo())) {
+            throw new DatoInvalidoException("fechaHoraDevolucionEsperada", "La fecha de devolución esperada debe ser posterior a la del préstamo.");
+        }
+        prestamo.setId(null);
+        prestamo.setActivo(true);
         prestamo.setEstado("ACTIVO");
         prestamo.setFechaHoraDevolucionReal(null);
 
         // 5. Cambiar estado de ejemplar a PRESTADO
         ejemplarService.cambiarEstado(ejemplar.getId(), "PRESTADO");
+
+        // 6. Si el lector tenía una reserva pendiente de este libro, queda atendida con el préstamo
+        reservaRepository.findByIdUsuarioAndEstadoIgnoreCaseAndActivoTrue(usuario.getId(), "PENDIENTE").stream()
+                .filter(r -> ejemplar.getIsbn().equalsIgnoreCase(r.getIsbn()))
+                .forEach(r -> {
+                    r.setEstado("ATENDIDA");
+                    reservaRepository.save(r);
+                });
 
         return prestamoRepository.save(prestamo);
     }
@@ -118,7 +138,7 @@ public class PrestamoService {
     }
 
     public Prestamo registrarDevolucion(Long idPrestamo, DevolucionRequestDTO dto) {
-        Prestamo prestamo = prestamoRepository.findById(idPrestamo)
+        Prestamo prestamo = prestamoRepository.findByIdAndActivoTrue(idPrestamo)
                 .orElseThrow(() -> new IllegalArgumentException("No existe el préstamo con ID: " + idPrestamo));
 
         if ("DEVUELTO".equalsIgnoreCase(prestamo.getEstado())) {
@@ -181,21 +201,45 @@ public class PrestamoService {
         return buscarPorId(id).map(this::convertirADetalleDTO);
     }
 
+    /**
+     * Solo permite renovar (ampliar la fecha de devolución esperada) un préstamo sin devolver.
+     * El estado y la fecha real de devolución no se editan a mano: los fija /devolver, que además
+     * libera el ejemplar y calcula las multas.
+     */
     public Optional<Prestamo> actualizar(Long id, Prestamo prestamoActualizado) {
         if (id == null) return Optional.empty();
         return prestamoRepository.findByIdAndActivoTrue(id).map(existente -> {
-            existente.setEstado(prestamoActualizado.getEstado());
-            existente.setFechaHoraDevolucionEsperada(prestamoActualizado.getFechaHoraDevolucionEsperada());
-            existente.setFechaHoraDevolucionReal(prestamoActualizado.getFechaHoraDevolucionReal());
+            if ("DEVUELTO".equalsIgnoreCase(existente.getEstado())) {
+                throw new ReglaNegocioException("El préstamo ya fue devuelto y forma parte del historial; no se puede modificar.");
+            }
+            if (prestamoActualizado.getEstado() != null && !prestamoActualizado.getEstado().equalsIgnoreCase(existente.getEstado())) {
+                throw new ReglaNegocioException("El estado del préstamo no se edita manualmente. Usa la opción de registrar devolución.");
+            }
+            if (prestamoActualizado.getFechaHoraDevolucionReal() != null) {
+                throw new ReglaNegocioException("La fecha real de devolución se registra con la opción de devolución, no editando el préstamo.");
+            }
+            LocalDateTime nuevaFecha = prestamoActualizado.getFechaHoraDevolucionEsperada();
+            if (nuevaFecha == null || !nuevaFecha.isAfter(existente.getFechaHoraPrestamo())) {
+                throw new DatoInvalidoException("fechaHoraDevolucionEsperada", "La nueva fecha de devolución esperada debe ser posterior a la del préstamo.");
+            }
+            existente.setFechaHoraDevolucionEsperada(nuevaFecha);
             return prestamoRepository.save(existente);
         });
     }
 
+    /**
+     * Baja lógica de un préstamo. Un préstamo sin devolver debe cerrarse con /devolver, y uno con
+     * multas registradas es parte del historial financiero, por lo que tampoco se puede eliminar.
+     */
     public boolean eliminar(Long id) {
         if (id == null) return false;
         return prestamoRepository.findByIdAndActivoTrue(id).map(p -> {
-            if ("ACTIVO".equalsIgnoreCase(p.getEstado())) {
-                ejemplarService.cambiarEstado(p.getIdEjemplar(), "DISPONIBLE");
+            if ("ACTIVO".equalsIgnoreCase(p.getEstado()) || "VENCIDO".equalsIgnoreCase(p.getEstado())) {
+                throw new ReglaNegocioException("No se puede eliminar un préstamo sin devolver. Registra primero la devolución del ejemplar.");
+            }
+            int multas = multaService.listarPorPrestamo(p.getId()).size();
+            if (multas > 0) {
+                throw new ReglaNegocioException("No se puede eliminar el préstamo porque tiene " + multas + " multa(s) asociada(s).");
             }
             p.setActivo(false);
             prestamoRepository.save(p);

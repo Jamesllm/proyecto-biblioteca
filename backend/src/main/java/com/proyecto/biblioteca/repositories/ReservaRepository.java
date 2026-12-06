@@ -17,4 +17,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> findByIsbnAndActivoTrue(String isbn);
     List<Reserva> findByEstadoIgnoreCase(String estado);
     List<Reserva> findByEstadoIgnoreCaseAndActivoTrue(String estado);
+    List<Reserva> findByIdUsuarioAndEstadoIgnoreCaseAndActivoTrue(Long idUsuario, String estado);
+    List<Reserva> findByIsbnAndEstadoIgnoreCaseAndActivoTrue(String isbn, String estado);
 }

@@ -2,6 +2,7 @@ package com.proyecto.biblioteca.controllers;
 
 import com.proyecto.biblioteca.dto.DevolucionRequestDTO;
 import com.proyecto.biblioteca.models.Prestamo;
+import com.proyecto.biblioteca.security.ControlAcceso;
 import com.proyecto.biblioteca.services.PrestamoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,9 +16,11 @@ import java.util.List;
 public class PrestamoController {
 
     private final PrestamoService prestamoService;
+    private final ControlAcceso controlAcceso;
 
-    public PrestamoController(PrestamoService prestamoService) {
+    public PrestamoController(PrestamoService prestamoService, ControlAcceso controlAcceso) {
         this.prestamoService = prestamoService;
+        this.controlAcceso = controlAcceso;
     }
 
     @GetMapping
@@ -35,17 +38,23 @@ public class PrestamoController {
     @GetMapping("/{id}/detalle")
     public ResponseEntity<?> obtenerDetalle(@PathVariable Long id) {
         return prestamoService.obtenerDetallePrestamo(id)
-                .map(ResponseEntity::ok)
+                .map(detalle -> {
+                    controlAcceso.verificarPropietario(detalle.getUsuario() != null ? detalle.getUsuario().getId() : null);
+                    return ResponseEntity.ok(detalle);
+                })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<List<Prestamo>> listarPorUsuario(@PathVariable Long idUsuario) {
+        controlAcceso.verificarPropietario(idUsuario);
         return ResponseEntity.ok(prestamoService.listarPorUsuario(idUsuario));
     }
 
     @PostMapping
     public ResponseEntity<?> crear(@Valid @RequestBody Prestamo prestamo) {
+        // Un lector solo puede solicitar préstamos para sí mismo
+        controlAcceso.verificarPropietario(prestamo.getIdUsuario());
         try {
             Prestamo nuevo = prestamoService.registrarPrestamo(prestamo);
             return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);
